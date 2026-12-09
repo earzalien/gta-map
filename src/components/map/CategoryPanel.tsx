@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { categoryLabel, type Category, type Place } from '@/lib/places'
+import Image from 'next/image'
+import { families, markerIconSrc, type Category, type Place } from '@/lib/places'
 
 type Props = {
   categories: Category[]
@@ -9,6 +10,7 @@ type Props = {
   places: Place[]
   onToggle: (id: string) => void
   onOnly: (id: string) => void
+  onToggleFamily: (ids: string[], on: boolean) => void
   onPick: (place: Place) => void
   query: string
   onQuery: (value: string) => void
@@ -20,11 +22,12 @@ export default function CategoryPanel({
   places,
   onToggle,
   onOnly,
+  onToggleFamily,
   onPick,
   query,
   onQuery,
 }: Props) {
-  const [open, setOpen] = useState(true)
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
 
   const q = query.trim().toLowerCase()
 
@@ -39,6 +42,19 @@ export default function CategoryPanel({
       .filter((p) => visible.has(p.c) && p.n.toLowerCase().includes(q))
       .slice(0, 40)
   }, [places, q, visible])
+
+  const groups = useMemo(() => {
+    const map = new Map<string, Category[]>()
+    for (const c of matchingCategories) {
+      const list = map.get(c.family) ?? []
+      list.push(c)
+      map.set(c.family, list)
+    }
+    // Ordre des familles : celui du référentiel.
+    return families
+      .filter((f) => map.has(f.id))
+      .map((f) => ({ family: f, items: map.get(f.id) ?? [] }))
+  }, [matchingCategories])
 
   const shown = categories.filter((c) => visible.has(c.id)).length
 
@@ -72,72 +88,87 @@ export default function CategoryPanel({
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-white/80 hover:bg-white/10"
               >
                 <span className="min-w-0 flex-1 truncate">{p.n}</span>
-                <span className="shrink-0 text-[11px] text-white/40">{categoryLabel(p.c)}</span>
               </button>
             ))}
           </div>
         )}
 
-        <div className="flex items-center justify-between px-3 py-2">
-          <button
-            onClick={() => setOpen((v) => !v)}
-            className="text-[11px] font-semibold uppercase tracking-wider text-white/50 hover:text-white"
-          >
-            {open ? '▾' : '▸'} Catégories
-          </button>
-          <div className="flex gap-2 text-xs">
-            <button
-              onClick={() => categories.forEach((c) => !visible.has(c.id) && onToggle(c.id))}
-              className="rounded border border-white/15 px-2 py-0.5 text-white/70 hover:bg-white/10"
-            >
-              Tout
-            </button>
-            <button
-              onClick={() => categories.forEach((c) => visible.has(c.id) && onToggle(c.id))}
-              className="rounded border border-white/15 px-2 py-0.5 text-white/70 hover:bg-white/10"
-            >
-              Rien
-            </button>
-          </div>
-        </div>
+        {groups.map(({ family, items }) => {
+          const isCollapsed = collapsed.has(family.id) && !q
+          const ids = items.map((c) => c.id)
+          const allOn = ids.every((id) => visible.has(id))
+          return (
+            <section key={family.id} className="border-b border-white/5 last:border-0">
+              <div className="flex items-center gap-1 px-2 py-1.5">
+                <button
+                  onClick={() =>
+                    setCollapsed((prev) => {
+                      const next = new Set(prev)
+                      if (next.has(family.id)) next.delete(family.id)
+                      else next.add(family.id)
+                      return next
+                    })
+                  }
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                >
+                  <span className="text-[10px] text-white/40">{isCollapsed ? '▸' : '▾'}</span>
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: family.color }}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                    {family.label}
+                  </span>
+                </button>
+                <button
+                  onClick={() => onToggleFamily(ids, !allOn)}
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[10px] text-white/40 hover:bg-white/10 hover:text-white"
+                >
+                  {allOn ? 'aucun' : 'tous'}
+                </button>
+              </div>
 
-        {open && (
-          <div className="px-2 pb-4">
-            {matchingCategories.map((c) => {
-              const isOn = visible.has(c.id)
-              return (
-                <div key={c.id} className="group flex items-stretch gap-1">
-                  <button
-                    onClick={() => onToggle(c.id)}
-                    aria-pressed={isOn}
-                    className={`flex min-w-0 flex-1 items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors ${
-                      isOn ? 'bg-white/10 text-white' : 'text-white/40 hover:bg-white/5'
-                    }`}
-                  >
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: isOn ? c.color : 'transparent',
-                        boxShadow: `inset 0 0 0 1.5px ${c.color}`,
-                      }}
-                    />
-                    <span className="min-w-0 flex-1 truncate">{c.label}</span>
-                    <span className="text-xs tabular-nums text-white/40">{c.count}</span>
-                  </button>
-                  <button
-                    onClick={() => onOnly(c.id)}
-                    title="Afficher uniquement cette catégorie"
-                    className="shrink-0 rounded px-1.5 text-[11px] font-semibold text-white/40 opacity-0 transition-opacity hover:bg-white/10 hover:text-white group-hover:opacity-100 focus:opacity-100"
-                  >
-                    Seule
-                  </button>
+              {!isCollapsed && (
+                <div className="px-2 pb-2">
+                  {items.map((c) => {
+                    const isOn = visible.has(c.id)
+                    return (
+                      <div key={c.id} className="group flex items-stretch gap-1">
+                        <button
+                          onClick={() => onToggle(c.id)}
+                          aria-pressed={isOn}
+                          className={`flex min-w-0 flex-1 items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors ${
+                            isOn ? 'bg-white/10 text-white' : 'text-white/40 hover:bg-white/5'
+                          }`}
+                        >
+                          <Image
+                            src={markerIconSrc(c.id)}
+                            alt=""
+                            width={18}
+                            height={18}
+                            className={`shrink-0 transition-opacity ${isOn ? 'opacity-100' : 'opacity-35'}`}
+                          />
+                          <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                          <span className="text-xs tabular-nums text-white/40">{c.count}</span>
+                        </button>
+                        <button
+                          onClick={() => onOnly(c.id)}
+                          title="Afficher uniquement cette catégorie"
+                          className="shrink-0 rounded px-1.5 text-[11px] font-semibold text-white/40 opacity-0 transition-opacity hover:bg-white/10 hover:text-white group-hover:opacity-100 focus:opacity-100"
+                        >
+                          Seule
+                        </button>
+                      </div>
+                    )
+                  })}
                 </div>
-              )
-            })}
-            {matchingCategories.length === 0 && (
-              <p className="px-2 py-6 text-center text-sm text-white/40">Aucune catégorie.</p>
-            )}
-          </div>
+              )}
+            </section>
+          )
+        })}
+
+        {groups.length === 0 && (
+          <p className="px-2 py-6 text-center text-sm text-white/40">Aucune catégorie.</p>
         )}
       </div>
     </aside>

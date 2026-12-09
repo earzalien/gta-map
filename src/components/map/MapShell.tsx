@@ -1,12 +1,13 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CategoryPanel from './CategoryPanel'
 import {
-  categoryColor,
   categoryLabel,
   loadPlaces,
+  markerIconSrc,
   type Category,
   type Place,
 } from '@/lib/places'
@@ -50,7 +51,9 @@ export default function MapShell() {
         if (cancelled) return
         setPlaces(places)
         setCategories(categories)
-        setVisible(new Set(categories.map((c) => c.id)))
+        // Les bâtiments non typés (70 % des points) sont masqués par défaut :
+        // ils noient la carte aux zooms faibles. Un clic les révèle.
+        setVisible(new Set(categories.filter((c) => c.id !== 'building').map((c) => c.id)))
 
         // Lien profond : #loc=<id>
         const match = window.location.hash.match(/#loc=([^&]+)/)
@@ -96,6 +99,17 @@ export default function MapShell() {
     setVisible(new Set([id]))
   }, [])
 
+  const toggleFamily = useCallback((ids: string[], on: boolean) => {
+    setVisible((prev) => {
+      const next = new Set(prev)
+      for (const id of ids) {
+        if (on) next.add(id)
+        else next.delete(id)
+      }
+      return next
+    })
+  }, [])
+
   const toggleFound = useCallback(() => {
     if (selected) found.toggle(selected.i)
   }, [selected, found])
@@ -133,6 +147,7 @@ export default function MapShell() {
       places={mapPlaces}
       onToggle={toggleCategory}
       onOnly={onlyCategory}
+      onToggleFamily={toggleFamily}
       onPick={(p) => {
         select(p)
         setPanelOpen(false)
@@ -271,10 +286,7 @@ export default function MapShell() {
               </div>
             </div>
             <p className="mt-2 flex items-center gap-2 text-xs">
-              <span
-                className="size-2.5 rounded-full"
-                style={{ backgroundColor: categoryColor(selected.c) }}
-              />
+              <Image src={markerIconSrc(selected.c)} alt="" width={18} height={18} />
               <span className="text-white/60">{categoryLabel(selected.c)}</span>
             </p>
             {selected.r && (

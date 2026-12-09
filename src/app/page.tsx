@@ -51,6 +51,18 @@ export default function Home() {
               Grand Theft Auto VI, son univers et ses noms sont la propriété de Rockstar Games et
               Take-Two Interactive. Site de fans non officiel, sans affiliation.
             </p>
+            <p>
+              <strong className="text-white/70">Icônes :</strong> glyphes{" "}
+              <a
+                href="https://phosphoricons.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-white"
+              >
+                Phosphor Icons
+              </a>{" "}
+              (MIT), composés avec les couleurs de chaque famille.
+            </p>
             <p className="text-white/30">
               Tes marques « trouvé » et tes favoris sont enregistrés dans ce navigateur
               (localStorage) : aucun compte, aucune donnée envoyée.
