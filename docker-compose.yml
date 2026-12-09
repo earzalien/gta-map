@@ -5,6 +5,7 @@ services:
       args:
         # Figé dans le bundle au build : rebuild nécessaire pour changer d'URL.
         NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL:-https://gtatile.ressegaire.com/{z}/{z},{y},{x}.jpg}
+        NEXT_PUBLIC_PHOTO_URL: ${NEXT_PUBLIC_PHOTO_URL:-https://gtatile.ressegaire.com/photos/}
     image: gta-map:latest
     container_name: gta-map
     restart: unless-stopped

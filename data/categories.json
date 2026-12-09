@@ -459,6 +459,391 @@
       "label": "Playlists uniques",
       "icon": "music-note",
       "family": "collectibles"
+    },
+    "atm": {
+      "label": "Distributeurs",
+      "icon": "money",
+      "family": "public"
+    },
+    "bus-stop": {
+      "label": "Arrêts de bus",
+      "icon": "bus",
+      "family": "transport"
+    },
+    "standout-vehicle": {
+      "label": "Véhicules remarquables",
+      "icon": "car-profile",
+      "family": "transport"
+    },
+    "under-the-bridge": {
+      "label": "Sous les ponts",
+      "icon": "bridge",
+      "family": "collectibles"
+    },
+    "street-food": {
+      "label": "Cuisine de rue",
+      "icon": "bowl-food",
+      "family": "restauration"
+    },
+    "safe": {
+      "label": "Coffres-forts",
+      "icon": "vault",
+      "family": "armes"
+    },
+    "ev-charger": {
+      "label": "Bornes de recharge",
+      "icon": "lightning",
+      "family": "transport"
+    },
+    "ahol-street-art": {
+      "label": "Art de rue d’Ahol",
+      "icon": "image",
+      "family": "collectibles"
+    },
+    "random-event": {
+      "label": "Événements aléatoires",
+      "icon": "sparkle",
+      "family": "loisirs"
+    },
+    "basketball": {
+      "label": "Paniers de basket",
+      "icon": "basketball",
+      "family": "loisirs"
+    },
+    "yellow-loot-box": {
+      "label": "Coffres à butin",
+      "icon": "treasure-chest",
+      "family": "collectibles"
+    },
+    "unique-weapon": {
+      "label": "Armes uniques",
+      "icon": "crosshair",
+      "family": "armes"
+    },
+    "cafe-takeout": {
+      "label": "Cafés à emporter",
+      "icon": "coffee",
+      "family": "restauration"
+    },
+    "helipad": {
+      "label": "Héliports",
+      "icon": "airplane",
+      "family": "transport"
+    },
+    "convenience-store": {
+      "label": "Supérettes",
+      "icon": "shopping-cart",
+      "family": "commerce"
+    },
+    "gas-station": {
+      "label": "Stations-service",
+      "icon": "gas-pump",
+      "family": "transport"
+    },
+    "race": {
+      "label": "Courses",
+      "icon": "flag-checkered",
+      "family": "loisirs"
+    },
+    "style-magazine": {
+      "label": "Magazines de style",
+      "icon": "book-open",
+      "family": "collectibles"
+    },
+    "drone-race": {
+      "label": "Courses de drones",
+      "icon": "drone",
+      "family": "loisirs"
+    },
+    "knife-flight": {
+      "label": "Vols sur la tranche",
+      "icon": "knife",
+      "family": "collectibles"
+    },
+    "gang-operation": {
+      "label": "Opérations illégales",
+      "icon": "users",
+      "family": "armes"
+    },
+    "kenton-treasure": {
+      "label": "Trésors de Kenton",
+      "icon": "diamond",
+      "family": "collectibles"
+    },
+    "card-nine1nine": {
+      "label": "Cartes NINE1NINE",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-legends-of-ratface": {
+      "label": "Cartes Légendes de Ratface",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-jack-of-hearts": {
+      "label": "Cartes Jack of Hearts",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-ed-comics": {
+      "label": "Cartes ED Comics",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "fishing": {
+      "label": "Coins de pêche",
+      "icon": "fish",
+      "family": "loisirs"
+    },
+    "waink-curiosity": {
+      "label": "Curiosités WAiNK",
+      "icon": "magnifying-glass",
+      "family": "collectibles"
+    },
+    "train-station": {
+      "label": "Gares",
+      "icon": "train",
+      "family": "transport"
+    },
+    "smash-n-grab": {
+      "label": "Vols par effraction",
+      "icon": "lock-open",
+      "family": "armes"
+    },
+    "arcade": {
+      "label": "Bornes d’arcade",
+      "icon": "game-controller",
+      "family": "loisirs"
+    },
+    "card-vice-city-club-de-futbol": {
+      "label": "Cartes Vice City Fútbol",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "food-and-drink": {
+      "label": "food-and-drink",
+      "icon": "map-pin",
+      "family": "divers"
+    },
+    "card-los-santos-corkers": {
+      "label": "Cartes Los Santos Corkers",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-vice-city-narcos": {
+      "label": "Cartes Vice City Narcos",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-los-santos-panic": {
+      "label": "Cartes Los Santos Panic",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-los-santos-pounders": {
+      "label": "Cartes Los Santos Pounders",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-vice-city-manatees": {
+      "label": "Cartes Vice City Manatees",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-liberty-city-swingers": {
+      "label": "Cartes Liberty City Swingers",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-vice-city-flamingos": {
+      "label": "Cartes Vice City Flamingos",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "waink-sculpture": {
+      "label": "Sculptures WAiNK",
+      "icon": "shapes",
+      "family": "collectibles"
+    },
+    "card-liberty-city-penetrators": {
+      "label": "Cartes Liberty City Penetrators",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-liberty-city-wrath": {
+      "label": "Cartes Liberty City Wrath",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "card-delights": {
+      "label": "Cartes Delights",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "souvenir-swimwear": {
+      "label": "Souvenirs & maillots",
+      "icon": "t-shirt",
+      "family": "commerce"
+    },
+    "casual-street": {
+      "label": "Streetwear",
+      "icon": "t-shirt",
+      "family": "commerce"
+    },
+    "footwear": {
+      "label": "Chaussures",
+      "icon": "sneaker",
+      "family": "commerce"
+    },
+    "haircut": {
+      "label": "Coiffure",
+      "icon": "scissors",
+      "family": "style"
+    },
+    "shooting-range": {
+      "label": "Stands de tir",
+      "icon": "crosshair",
+      "family": "loisirs"
+    },
+    "noflusher-tag": {
+      "label": "Marquages d’Antichasse",
+      "icon": "paint-brush",
+      "family": "collectibles"
+    },
+    "wyman-car": {
+      "label": "Voitures pour Wyman",
+      "icon": "car-profile",
+      "family": "transport"
+    },
+    "pool": {
+      "label": "Tables de billard",
+      "icon": "circle",
+      "family": "loisirs"
+    },
+    "vehicle-mod-shop": {
+      "label": "Ateliers de tuning",
+      "icon": "wrench",
+      "family": "transport"
+    },
+    "sportswear": {
+      "label": "Sportswear",
+      "icon": "t-shirt",
+      "family": "commerce"
+    },
+    "card-backyard-wrestling": {
+      "label": "Cartes Catch amateur",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "city-town": {
+      "label": "Villes et villages",
+      "icon": "map-trifold",
+      "family": "divers"
+    },
+    "tattoo": {
+      "label": "Tatouages",
+      "icon": "pen-nib",
+      "family": "style"
+    },
+    "ammu-nation-standard": {
+      "label": "Ammu-Nation classique",
+      "icon": "crosshair",
+      "family": "armes"
+    },
+    "liquor-store": {
+      "label": "Débits de boissons",
+      "icon": "wine",
+      "family": "restauration"
+    },
+    "meditation": {
+      "label": "Méditation",
+      "icon": "flower-lotus",
+      "family": "loisirs"
+    },
+    "formal": {
+      "label": "Tenues habillées",
+      "icon": "t-shirt",
+      "family": "commerce"
+    },
+    "big-bank": {
+      "label": "Grandes banques",
+      "icon": "bank",
+      "family": "public"
+    },
+    "payday-loan": {
+      "label": "Prêts sur salaire",
+      "icon": "money",
+      "family": "public"
+    },
+    "book-swap": {
+      "label": "Boîtes à livres",
+      "icon": "book-open",
+      "family": "collectibles"
+    },
+    "playlist": {
+      "label": "Playlists uniques",
+      "icon": "music-note",
+      "family": "collectibles"
+    },
+    "car-wash": {
+      "label": "Lavages auto",
+      "icon": "drop",
+      "family": "transport"
+    },
+    "police-station": {
+      "label": "Commissariats",
+      "icon": "shield",
+      "family": "public"
+    },
+    "fire-station": {
+      "label": "Casernes de pompiers",
+      "icon": "fire",
+      "family": "public"
+    },
+    "ammu-nation-pawn": {
+      "label": "Ammu-Nation prêteur",
+      "icon": "crosshair",
+      "family": "armes"
+    },
+    "ammu-nation-high-end": {
+      "label": "Ammu-Nation premium",
+      "icon": "crosshair",
+      "family": "armes"
+    },
+    "thrift": {
+      "label": "Friperie",
+      "icon": "t-shirt",
+      "family": "commerce"
+    },
+    "peewee-billboard": {
+      "label": "Panneaux Peewees",
+      "icon": "image",
+      "family": "collectibles"
+    },
+    "vehicle-rental": {
+      "label": "Location de véhicules",
+      "icon": "key",
+      "family": "transport"
+    },
+    "gang-compound": {
+      "label": "Repaires de gangs",
+      "icon": "users",
+      "family": "armes"
+    },
+    "ammu-nation-hunting": {
+      "label": "Ammu-Nation chasse",
+      "icon": "crosshair",
+      "family": "armes"
+    },
+    "ferry-terminal": {
+      "label": "Terminaux de ferry",
+      "icon": "boat",
+      "family": "transport"
+    },
+    "cinema": {
+      "label": "Cinémas",
+      "icon": "film-strip",
+      "family": "loisirs"
     }
   }
 }

@@ -96,7 +96,7 @@ function clusterStyle(count: number, color: string) {
   const cached = clusterCache.get(key)
   if (cached) return cached
 
-  const radius = bucket < 10 ? 15 : bucket < 100 ? 19 : 24
+  const radius = bucket < 10 ? 14 : bucket < 100 ? 18 : 22
   const style = new Style({
     image: new CircleStyle({
       radius,
@@ -270,7 +270,7 @@ export default function MapCanvas({
     // puis marqueurs individuels dès qu'on arrive au quartier.
     const applyClusterDistance = () => {
       const res = map.getView().getResolution() ?? RESOLUTIONS[2]
-      const distance = res > 8 ? 46 : res > 2.7 ? 26 : 0
+      const distance = res > 8 ? 64 : res > 2.7 ? 28 : 0
       clusters.updateDistance(distance, 0)
     }
     applyClusterDistance()
