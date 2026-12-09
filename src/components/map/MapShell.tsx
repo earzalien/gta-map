@@ -536,13 +536,16 @@ export default function MapShell() {
               ) : (
                 <h2 className="text-base font-semibold leading-snug">{selected.n}</h2>
               )}
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => favorites.toggle(selected.i)}
                   aria-pressed={isFavorite}
                   aria-label="Ajouter aux favoris"
-                  className={`rounded px-1 text-lg leading-none transition-colors ${
-                    isFavorite ? 'text-orange-300' : 'text-white/30 hover:text-white'
+                  title="Ajouter aux favoris"
+                  className={`grid size-9 place-items-center rounded-md text-lg leading-none transition-colors ${
+                    isFavorite
+                      ? 'text-orange-300 hover:bg-white/10'
+                      : 'text-white/30 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   ★
@@ -550,7 +553,8 @@ export default function MapShell() {
                 <button
                   onClick={() => select(null)}
                   aria-label="Fermer"
-                  className="rounded px-1 text-white/40 hover:text-white"
+                  title="Fermer"
+                  className="grid size-11 place-items-center rounded-md border border-white/10 text-2xl leading-none text-white/50 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   ✕
                 </button>
