@@ -3,6 +3,7 @@ node_modules
 .git
 .cache
 public/tiles
+tiles
 *.md
 Dockerfile
 docker-compose.yml
