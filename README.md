@@ -88,6 +88,36 @@ doit être complétée.
   Convention : 1 unité de jeu = 1 m (le moteur de GTA travaille en mètres).
 - **Persistance** : catégories visibles, trouvés, favoris et réglages en `localStorage`.
 
+## Suivi personnel
+
+Aucun compte : tout est dans `localStorage`, sous le préfixe `gta-map:`.
+
+| Clé | Contenu |
+|---|---|
+| `found` | lieux marqués trouvés |
+| `favorites` | favoris |
+| `notes` | notes libres par lieu |
+| `custom-markers` | repères créés à la main (nom, catégorie, coordonnées) |
+| `visible-categories` | filtres mémorisés |
+
+- **Repères personnels** : bouton ⚲ puis un clic sur la carte. Nom, catégorie et
+  coordonnées modifiables dans la fiche, suppression incluse.
+- **Notes** : champ libre dans chaque fiche, enregistré à la frappe.
+- **Progression** : bouton ◎ → trouvés par famille, favoris, nombre de repères.
+- **Export / import JSON** : sauvegarde complète de l'état. À faire régulièrement,
+  vider les données de navigation efface aussi la progression.
+
+## Tests
+
+```bash
+npm run build && npm start &        # ou npm run dev
+npm run smoke                       # 9 vérifications : données, mesure, repère, progression
+CHROME_PATH=… npm run smoke https://gta.ressegaire.com
+```
+
+`scripts/smoke.mjs` pilote Chrome via `puppeteer-core` (dépendance de dev uniquement,
+aucun navigateur téléchargé).
+
 ## Données
 
 `scripts/build-places.mjs` convertit `map/data/6/landmarks.json` de gtadb en un format

@@ -44,6 +44,10 @@
     "divers": {
       "label": "Divers",
       "color": "#94a3b8"
+    },
+    "perso": {
+      "label": "Mes repères",
+      "color": "#fb923c"
     }
   },
   "categories": {
@@ -381,6 +385,11 @@
       "label": "Stades & arènes",
       "icon": "soccer-ball",
       "family": "loisirs"
+    },
+    "custom": {
+      "label": "Mes repères",
+      "icon": "push-pin",
+      "family": "perso"
     }
   }
 }

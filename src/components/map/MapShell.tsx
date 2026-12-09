@@ -4,14 +4,24 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CategoryPanel from './CategoryPanel'
+import InfoPanel from './InfoPanel'
 import {
+  buildCategories,
   categoryLabel,
   loadPlaces,
   markerIconSrc,
   type Category,
   type Place,
 } from '@/lib/places'
-import { STORAGE_KEYS, readRaw, usePersistentSet, usePersistentValue, writeRaw } from '@/lib/store'
+import {
+  STORAGE_KEYS,
+  readRaw,
+  usePersistentArray,
+  usePersistentRecord,
+  usePersistentSet,
+  usePersistentValue,
+  writeRaw,
+} from '@/lib/store'
 
 const MapCanvas = dynamic(() => import('./MapCanvas'), {
   ssr: false,
@@ -25,18 +35,26 @@ type MapApi = {
   fit: () => void
 }
 
+const DEFAULT_CATEGORY = 'building'
+
+function formatDistance(units: number) {
+  return units < 1000 ? `${Math.round(units)} m` : `${(units / 1000).toFixed(1)} km`
+}
+
 export default function MapShell() {
-  const [places, setPlaces] = useState<Place[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [visible, setVisible] = useState<Set<string>>(new Set())
-  const [visibleHydrated, setVisibleHydrated] = useState(false)
+  const [serverPlaces, setServerPlaces] = useState<Place[]>([])
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Place | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
   const [measureMode, setMeasureMode] = useState(false)
   const [measure, setMeasure] = useState<number | null>(null)
+  const [pickMode, setPickMode] = useState(false)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const [visible, setVisible] = useState<Set<string>>(new Set())
+  const [visibleHydrated, setVisibleHydrated] = useState(false)
 
   const found = usePersistentSet(STORAGE_KEYS.found)
   const favorites = usePersistentSet(STORAGE_KEYS.favorites)
@@ -44,38 +62,43 @@ export default function MapShell() {
     STORAGE_KEYS.favoritesOnly,
     false,
   )
+  const notes = usePersistentRecord<string>(STORAGE_KEYS.notes)
+  const custom = usePersistentArray<Place>(STORAGE_KEYS.custom)
 
   const apiRef = useRef<MapApi | null>(null)
+
+  const allPlaces = useMemo(() => [...custom.value, ...serverPlaces], [custom.value, serverPlaces])
+  const categories: Category[] = useMemo(() => buildCategories(allPlaces), [allPlaces])
+
+  const isCustom = selected?.c === 'custom'
+  const note = selected ? (notes.value[selected.i] ?? '') : ''
 
   // Chargement des données une seule fois.
   useEffect(() => {
     let cancelled = false
     loadPlaces()
-      .then(({ places, categories }) => {
+      .then(({ places }) => {
         if (cancelled) return
-        setPlaces(places)
-        setCategories(categories)
-        // Filtres mémorisés d'une session à l'autre.
+        setServerPlaces(places)
+
+        const list = buildCategories(places)
         const saved = readRaw(STORAGE_KEYS.visible)
         if (saved) {
           try {
             const ids = JSON.parse(saved) as string[]
-            const known = new Set(categories.map((c) => c.id))
-            // On récupère aussi les catégories apparues depuis le dernier passage.
-            const restored = ids.filter((id) => known.has(id))
-            const added = categories.filter((c) => c.id !== 'building' && !restored.includes(c.id))
-            setVisible(new Set([...restored, ...added.map((c) => c.id)]))
+            const known = new Set(list.map((c) => c.id))
+            const restored = ids.filter((id) => known.has(id) || id === 'custom')
+            const added = list.filter((c) => c.id !== DEFAULT_CATEGORY && !restored.includes(c.id))
+            setVisible(new Set([...restored, ...added.map((c) => c.id), 'custom']))
           } catch {
-            setVisible(new Set(categories.filter((c) => c.id !== 'building').map((c) => c.id)))
+            setVisible(new Set(list.filter((c) => c.id !== DEFAULT_CATEGORY).map((c) => c.id)))
           }
         } else {
-          // Les bâtiments non typés (70 % des points) sont masqués par défaut :
-          // ils noient la carte aux zooms faibles. Un clic les révèle.
-          setVisible(new Set(categories.filter((c) => c.id !== 'building').map((c) => c.id)))
+          // Les bâtiments non typés (70 % des points) sont masqués par défaut.
+          setVisible(new Set(list.filter((c) => c.id !== DEFAULT_CATEGORY).map((c) => c.id)))
         }
         setVisibleHydrated(true)
 
-        // Lien profond : #loc=<id>
         const match = window.location.hash.match(/#loc=([^&]+)/)
         if (match) {
           const id = decodeURIComponent(match[1])
@@ -91,7 +114,7 @@ export default function MapShell() {
     }
   }, [])
 
-  // Lien profond : suivre les changements de hash (retour arrière, partage).
+  // Lien profond : suivre les changements de hash.
   useEffect(() => {
     const onHash = () => {
       const match = window.location.hash.match(/#loc=([^&]+)/)
@@ -99,12 +122,12 @@ export default function MapShell() {
         setSelected(null)
         return
       }
-      const place = places.find((p) => p.i === decodeURIComponent(match[1]))
-      setSelected(place ?? null)
+      const id = decodeURIComponent(match[1])
+      setSelected(allPlaces.find((p) => p.i === id) ?? null)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [places])
+  }, [allPlaces])
 
   const toggleCategory = useCallback((id: string) => {
     setVisible((prev) => {
@@ -115,9 +138,7 @@ export default function MapShell() {
     })
   }, [])
 
-  const onlyCategory = useCallback((id: string) => {
-    setVisible(new Set([id]))
-  }, [])
+  const onlyCategory = useCallback((id: string) => setVisible(new Set([id])), [])
 
   const toggleFamily = useCallback((ids: string[], on: boolean) => {
     setVisible((prev) => {
@@ -130,23 +151,31 @@ export default function MapShell() {
     })
   }, [])
 
-  const toggleFound = useCallback(() => {
-    if (selected) found.toggle(selected.i)
-  }, [selected, found])
-
-  const toggleFavorite = useCallback(() => {
-    if (selected) favorites.toggle(selected.i)
-  }, [selected, favorites])
+  const select = useCallback((place: Place | null) => {
+    setSelected(place)
+    setPickMode(false)
+    const url = place
+      ? `${window.location.pathname}#loc=${encodeURIComponent(place.i)}`
+      : window.location.pathname
+    window.history.replaceState(null, '', url)
+  }, [])
 
   const nearby = useMemo(() => {
     if (!selected) return []
-    return places
-      .filter((p) => p.i !== selected.i && p.c !== 'building')
+    return allPlaces
+      .filter(
+        (p) =>
+          p.i !== selected.i &&
+          p.c !== 'building' &&
+          p.c !== 'custom' &&
+          p.n.trim().length > 1 &&
+          !p.n.trim().startsWith('?'),
+      )
       .map((p) => ({ place: p, d: Math.hypot(p.x - selected.x, p.y - selected.y) }))
       .filter((entry) => entry.d < 220)
       .sort((a, b) => a.d - b.d)
       .slice(0, 3)
-  }, [places, selected])
+  }, [allPlaces, selected])
 
   const copyCoords = useCallback(() => {
     if (!selected) return
@@ -155,26 +184,94 @@ export default function MapShell() {
     window.setTimeout(() => setCopied(false), 1500)
   }, [selected])
 
-  const select = useCallback((place: Place | null) => {
-    setSelected(place)
-    const url = place
-      ? `${window.location.pathname}#loc=${encodeURIComponent(place.i)}`
-      : window.location.pathname
-    window.history.replaceState(null, '', url)
-  }, [])
-
   const share = useCallback(() => {
     if (!selected) return
     const url = `${window.location.origin}${window.location.pathname}#loc=${encodeURIComponent(selected.i)}`
     navigator.clipboard?.writeText(url)
   }, [selected])
 
+  // --- Repères personnels -------------------------------------------------
+  const pickMarker = useCallback(
+    (coordinate: [number, number]) => {
+      const id = `perso-${Date.now().toString(36)}`
+      const place: Place = {
+        i: id,
+        n: 'Nouveau repère',
+        c: 'custom',
+        x: Math.round(coordinate[0]),
+        y: Math.round(coordinate[1]),
+      }
+      custom.replace([...custom.value, place])
+      setVisible((prev) => new Set(prev).add('custom'))
+      select(place)
+    },
+    [custom, select],
+  )
+
+  const updateCustom = useCallback(
+    (patch: Partial<Place>) => {
+      if (!selected) return
+      const next = custom.value.map((p) => (p.i === selected.i ? { ...p, ...patch } : p))
+      custom.replace(next)
+      setSelected({ ...selected, ...patch })
+    },
+    [custom, selected],
+  )
+
+  const deleteCustom = useCallback(() => {
+    if (!selected) return
+    custom.replace(custom.value.filter((p) => p.i !== selected.i))
+    notes.set(selected.i, null)
+    select(null)
+  }, [custom, notes, select, selected])
+
+  // --- Import / export ----------------------------------------------------
+  const exportState = useCallback(() => {
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      found: [...found.value],
+      favorites: [...favorites.value],
+      notes: notes.value,
+      custom: custom.value,
+      visible: [...visible],
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `gta-map-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }, [found.value, favorites.value, notes.value, custom.value, visible])
+
+  const importState = useCallback(
+    async (file: File) => {
+      try {
+        const data = JSON.parse(await file.text()) as {
+          found?: string[]
+          favorites?: string[]
+          notes?: Record<string, string>
+          custom?: Place[]
+        }
+        if (Array.isArray(data.found)) found.replace(data.found)
+        if (Array.isArray(data.favorites)) favorites.replace(data.favorites)
+        if (data.notes) notes.replace(data.notes)
+        if (Array.isArray(data.custom)) custom.replace(data.custom)
+        setInfoOpen(false)
+      } catch {
+        setError("Fichier illisible : ce n'est pas un export de gta-map.")
+      }
+    },
+    [found, favorites, notes, custom],
+  )
+
+  // --- Persistance des filtres et raccourcis ------------------------------
   useEffect(() => {
     if (!visibleHydrated) return
     writeRaw(STORAGE_KEYS.visible, JSON.stringify([...visible]))
   }, [visible, visibleHydrated])
 
-  // Raccourcis clavier
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -183,6 +280,7 @@ export default function MapShell() {
 
       if (e.key === 'Escape') {
         if (typing) (target as HTMLInputElement).blur()
+        else if (infoOpen) setInfoOpen(false)
         else select(null)
         return
       }
@@ -196,17 +294,15 @@ export default function MapShell() {
         apiRef.current?.zoomBy(1)
         return
       }
-      if (e.key === '-' || e.key === '_') {
-        apiRef.current?.zoomBy(-1)
-      }
+      if (e.key === '-' || e.key === '_') apiRef.current?.zoomBy(-1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [select])
+  }, [select, infoOpen])
 
   const mapPlaces = useMemo(
-    () => (favoritesOnly ? places.filter((p) => favorites.value.has(p.i)) : places),
-    [places, favoritesOnly, favorites.value],
+    () => (favoritesOnly ? allPlaces.filter((p) => favorites.value.has(p.i)) : allPlaces),
+    [allPlaces, favoritesOnly, favorites.value],
   )
 
   const isFound = selected ? found.value.has(selected.i) : false
@@ -231,10 +327,8 @@ export default function MapShell() {
 
   return (
     <div className="relative flex h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-[#0b1220] text-white">
-      {/* Panneau latéral (desktop) */}
       <div className="hidden w-80 shrink-0 md:block">{panel}</div>
 
-      {/* Panneau latéral (mobile) */}
       {panelOpen && (
         <div className="absolute inset-0 z-30 flex md:hidden">
           <div className="w-[85%] max-w-sm">{panel}</div>
@@ -264,7 +358,9 @@ export default function MapShell() {
             found={found.value}
             selectedId={selected?.i ?? null}
             measureMode={measureMode}
+            pickMode={pickMode}
             onMeasure={setMeasure}
+            onPick={pickMarker}
             onSelect={select}
             onReady={(api) => {
               apiRef.current = api
@@ -272,7 +368,7 @@ export default function MapShell() {
           />
         )}
 
-        {/* Barre d'outils de la carte */}
+        {/* Barre d'outils */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
           <button
             onClick={() => setPanelOpen(true)}
@@ -282,7 +378,25 @@ export default function MapShell() {
           </button>
           <div className="pointer-events-auto ml-auto flex items-center gap-2">
             <button
-              onClick={() => setFavoritesOnly(!favoritesOnly)}
+              onClick={() => {
+                setPickMode((v) => !v)
+                setMeasureMode(false)
+                setSelected(null)
+              }}
+              aria-pressed={pickMode}
+              title="Placer un repère personnel (un clic sur la carte)"
+              className={`rounded-md border px-3 py-2 text-xs backdrop-blur transition-colors ${
+                pickMode
+                  ? 'border-orange-400/50 bg-orange-400/20 text-orange-200'
+                  : 'border-white/15 bg-[#0b1220]/90 hover:bg-white/10'
+              }`}
+            >
+              ⚲ {custom.value.length}
+            </button>
+            <button
+              onClick={() => {
+                setFavoritesOnly(!favoritesOnly)
+              }}
               aria-pressed={favoritesOnly}
               title="Afficher uniquement les favoris"
               className={`rounded-md border px-3 py-2 text-xs backdrop-blur transition-colors ${
@@ -296,6 +410,7 @@ export default function MapShell() {
             <button
               onClick={() => {
                 setMeasureMode((v) => !v)
+                setPickMode(false)
                 setSelected(null)
               }}
               aria-pressed={measureMode}
@@ -306,15 +421,16 @@ export default function MapShell() {
                   : 'border-white/15 bg-[#0b1220]/90 hover:bg-white/10'
               }`}
             >
-              {measure !== null
-                ? measure < 1000
-                  ? `${Math.round(measure)} m`
-                  : `${(measure / 1000).toFixed(1)} km`
-                : 'Mesurer'}
+              {measure !== null ? formatDistance(measure) : 'Mesurer'}
             </button>
-            <span className="rounded-md border border-white/15 bg-[#0b1220]/90 px-3 py-2 text-xs backdrop-blur">
-              {found.value.size} trouvés
-            </span>
+            <button
+              onClick={() => setInfoOpen(true)}
+              aria-label="Ma progression"
+              title="Ma progression, import / export"
+              className="rounded-md border border-white/15 bg-[#0b1220]/90 px-3 py-2 text-xs backdrop-blur hover:bg-white/10"
+            >
+              ◎
+            </button>
           </div>
         </div>
 
@@ -355,12 +471,20 @@ export default function MapShell() {
 
         {/* Fiche du lieu */}
         {selected && (
-          <div className="absolute inset-x-3 bottom-3 z-20 rounded-xl border border-white/10 bg-[#0b1220]/95 p-4 shadow-2xl backdrop-blur sm:inset-x-auto sm:right-3 sm:w-80">
+          <div className="absolute inset-x-3 bottom-3 z-20 max-h-[60dvh] overflow-y-auto rounded-xl border border-white/10 bg-[#0b1220]/95 p-4 shadow-2xl backdrop-blur sm:inset-x-auto sm:right-3 sm:w-80">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-base font-semibold leading-snug">{selected.n}</h2>
+              {isCustom ? (
+                <input
+                  value={selected.n}
+                  onChange={(e) => updateCustom({ n: e.target.value })}
+                  className="min-w-0 flex-1 rounded border border-white/15 bg-black/30 px-2 py-1 text-sm font-semibold focus:border-orange-400/60 focus:outline-none"
+                />
+              ) : (
+                <h2 className="text-base font-semibold leading-snug">{selected.n}</h2>
+              )}
               <div className="flex shrink-0 items-center gap-1">
                 <button
-                  onClick={toggleFavorite}
+                  onClick={() => favorites.toggle(selected.i)}
                   aria-pressed={isFavorite}
                   aria-label="Ajouter aux favoris"
                   className={`rounded px-1 text-lg leading-none transition-colors ${
@@ -378,16 +502,49 @@ export default function MapShell() {
                 </button>
               </div>
             </div>
-            <p className="mt-2 flex items-center gap-2 text-xs">
-              <Image src={markerIconSrc(selected.c)} alt="" width={18} height={18} />
-              <span className="text-white/60">{categoryLabel(selected.c)}</span>
-            </p>
+
+            {isCustom ? (
+              <div className="mt-3 space-y-2">
+                <label className="block text-[11px] uppercase tracking-wider text-white/35">
+                  Catégorie
+                  <select
+                    value={selected.c === 'custom' ? 'custom' : selected.c}
+                    onChange={(e) => updateCustom({ c: e.target.value })}
+                    className="mt-1 w-full rounded border border-white/15 bg-black/30 px-2 py-1 text-sm normal-case tracking-normal text-white focus:border-orange-400/60 focus:outline-none"
+                  >
+                    <option value="custom">Mes repères</option>
+                    {categories
+                      .filter((c) => c.id !== 'custom' && c.id !== 'building')
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <p className="mt-2 flex items-center gap-2 text-xs">
+                <Image src={markerIconSrc(selected.c)} alt="" width={18} height={18} />
+                <span className="text-white/60">{categoryLabel(selected.c)}</span>
+              </p>
+            )}
+
             {selected.r && (
               <p className="mt-2 text-xs leading-relaxed text-white/50">
                 <span className="text-white/40">Dans la réalité : </span>
                 {selected.r}
               </p>
             )}
+
+            <textarea
+              value={note}
+              onChange={(e) => notes.set(selected.i, e.target.value || null)}
+              placeholder="Ma note (visible sur cet appareil uniquement)"
+              rows={2}
+              className="mt-3 w-full resize-y rounded border border-white/15 bg-black/30 px-2 py-1 text-xs placeholder:text-white/30 focus:border-orange-400/60 focus:outline-none"
+            />
+
             <button
               onClick={copyCoords}
               title="Copier les coordonnées"
@@ -409,7 +566,7 @@ export default function MapShell() {
                         <Image src={markerIconSrc(place.c)} alt="" width={14} height={14} />
                         <span className="min-w-0 flex-1 truncate">{place.n}</span>
                         <span className="shrink-0 tabular-nums text-white/30">
-                          {d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`}
+                          {formatDistance(d)}
                         </span>
                       </button>
                     </li>
@@ -417,25 +574,49 @@ export default function MapShell() {
                 </ul>
               </div>
             )}
+
             <div className="mt-3 flex gap-2">
-              <button
-                onClick={toggleFound}
-                className={`flex-1 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  isFound
-                    ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200'
-                    : 'border-white/15 text-white/70 hover:bg-white/10'
-                }`}
-              >
-                {isFound ? '✓ Trouvé' : 'Marquer trouvé'}
-              </button>
-              <button
-                onClick={share}
-                className="rounded-md border border-white/15 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10"
-              >
-                Partager
-              </button>
+              {!isCustom && (
+                <button
+                  onClick={() => found.toggle(selected.i)}
+                  className={`flex-1 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    isFound
+                      ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200'
+                      : 'border-white/15 text-white/70 hover:bg-white/10'
+                  }`}
+                >
+                  {isFound ? '✓ Trouvé' : 'Marquer trouvé'}
+                </button>
+              )}
+              {isCustom ? (
+                <button
+                  onClick={deleteCustom}
+                  className="flex-1 rounded-md border border-red-400/40 px-3 py-1.5 text-xs text-red-200 hover:bg-red-400/15"
+                >
+                  Supprimer
+                </button>
+              ) : (
+                <button
+                  onClick={share}
+                  className="rounded-md border border-white/15 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10"
+                >
+                  Partager
+                </button>
+              )}
             </div>
           </div>
+        )}
+
+        {infoOpen && (
+          <InfoPanel
+            places={allPlaces}
+            found={found.value}
+            favorites={favorites.value}
+            customCount={custom.value.length}
+            onExport={exportState}
+            onImport={importState}
+            onClose={() => setInfoOpen(false)}
+          />
         )}
       </div>
     </div>

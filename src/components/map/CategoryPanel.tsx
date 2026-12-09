@@ -40,7 +40,7 @@ export default function CategoryPanel({
   const matchingPlaces = useMemo(() => {
     if (q.length < 2) return []
     return places
-      .filter((p) => visible.has(p.c) && matchesQuery(p.n, q))
+      .filter((p) => visible.has(p.c) && p.n.trim().length > 1 && matchesQuery(p.n, q))
       .slice(0, 40)
   }, [places, q, visible])
 
