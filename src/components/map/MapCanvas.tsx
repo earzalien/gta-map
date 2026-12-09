@@ -91,12 +91,14 @@ function markerStyle(
 }
 
 function clusterStyle(count: number, color: string) {
+  // La clé inclut le nombre exact : le style porte le texte, un cache par
+  // tranche réutiliserait le libellé du premier amas créé.
   const bucket = count < 10 ? count : count < 100 ? 10 : 100
-  const key = `${bucket}|${color}`
+  const key = `${count}|${color}`
   const cached = clusterCache.get(key)
   if (cached) return cached
 
-  const radius = bucket < 10 ? 14 : bucket < 100 ? 18 : 22
+  const radius = bucket < 10 ? 13 : bucket < 100 ? 16 : 19
   const style = new Style({
     image: new CircleStyle({
       radius,
@@ -270,7 +272,7 @@ export default function MapCanvas({
     // puis marqueurs individuels dès qu'on arrive au quartier.
     const applyClusterDistance = () => {
       const res = map.getView().getResolution() ?? RESOLUTIONS[2]
-      const distance = res > 8 ? 64 : res > 2.7 ? 28 : 0
+      const distance = res > 8 ? 96 : res > 2.7 ? 32 : 0
       clusters.updateDistance(distance, 0)
     }
     applyClusterDistance()

@@ -194,6 +194,7 @@ export const STORAGE_KEYS = {
   found: 'found',
   favorites: 'favorites',
   favoritesOnly: 'favorites-only',
+  status: 'status-filter',
   visible: 'visible-categories',
   notes: 'notes',
   custom: 'custom-markers',

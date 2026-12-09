@@ -22,7 +22,14 @@ export type PlacesFile = {
   generatedAt?: string
 }
 
-export type Family = {
+export type Rail = {
+  id: string
+  label: string
+  icon: string
+  color: string
+}
+
+export type Section = {
   id: string
   label: string
   color: string
@@ -32,30 +39,45 @@ export type Category = {
   id: string
   label: string
   icon: string
-  family: string
+  rail: string
+  section?: string
   color: string
   count: number
 }
 
-type CategoryDef = { label: string; icon: string; family: string }
+type CategoryDef = { label: string; icon: string; rail: string; section?: string }
 
-const FAMILIES = ref.families as Record<string, { label: string; color: string }>
+const RAILS = ref.rails as Record<string, { label: string; icon: string; color: string }>
+const SECTIONS = ref.sections as Record<string, { label: string; color: string }>
 const CATEGORIES = ref.categories as Record<string, CategoryDef>
 
-const FALLBACK_FAMILY = 'divers'
+const FALLBACK_RAIL = 'lieux'
 
-export const families: Family[] = Object.entries(FAMILIES).map(([id, f]) => ({
+export const rails: Rail[] = Object.entries(RAILS).map(([id, r]) => ({
   id,
-  label: f.label,
-  color: f.color,
+  label: r.label,
+  icon: r.icon,
+  color: r.color,
 }))
 
+export const sections: Record<string, Section> = Object.fromEntries(
+  Object.entries(SECTIONS).map(([id, s]) => [id, { id, label: s.label, color: s.color }]),
+)
+
 function def(id: string): CategoryDef {
-  return CATEGORIES[id] ?? { label: id, icon: 'map-pin', family: FALLBACK_FAMILY }
+  return CATEGORIES[id] ?? { label: id, icon: 'map-pin', rail: FALLBACK_RAIL }
 }
 
-export function categoryFamily(id: string): string {
-  return def(id).family
+export function categoryRail(id: string): string {
+  return def(id).rail
+}
+
+export function categorySection(id: string): string | undefined {
+  return def(id).section
+}
+
+export function railColor(railId: string): string {
+  return (RAILS[railId] ?? RAILS[FALLBACK_RAIL]).color
 }
 
 export function categoryLabel(id: string): string {
@@ -67,8 +89,9 @@ export function categoryIcon(id: string): string {
 }
 
 export function categoryColor(id: string): string {
-  const family = def(id).family
-  return (FAMILIES[family] ?? FAMILIES[FALLBACK_FAMILY]).color
+  const d = def(id)
+  if (d.section && SECTIONS[d.section]) return SECTIONS[d.section].color
+  return railColor(d.rail)
 }
 
 /** Une icône existe-t-elle pour cette catégorie ? */
@@ -93,8 +116,9 @@ export function buildCategories(places: Place[]): Category[] {
         count,
         label: d.label,
         icon: d.icon,
-        family: d.family,
-        color: (FAMILIES[d.family] ?? FAMILIES[FALLBACK_FAMILY]).color,
+        rail: d.rail,
+        section: d.section,
+        color: categoryColor(id),
       }
     })
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))

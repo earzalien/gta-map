@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef } from 'react'
-import { categoryFamily, families, type Place } from '@/lib/places'
+import { categoryRail, rails, type Place } from '@/lib/places'
 
 type Props = {
   places: Place[]
@@ -32,11 +32,11 @@ export default function InfoPanel({
     const byFamily = new Map<string, { total: number; done: number }>()
     for (const p of places) {
       if (p.c === 'custom') continue
-      const family = families.find((f) => f.id === categoryFamily(p.c))?.id ?? 'divers'
-      const entry = byFamily.get(family) ?? { total: 0, done: 0 }
+      const rail = rails.find((r) => r.id === categoryRail(p.c))?.id ?? 'lieux'
+      const entry = byFamily.get(rail) ?? { total: 0, done: 0 }
       entry.total++
       if (found.has(p.i)) entry.done++
-      byFamily.set(family, entry)
+      byFamily.set(rail, entry)
     }
     const total = [...byFamily.values()].reduce((n, e) => n + e.total, 0)
     const done = [...byFamily.values()].reduce((n, e) => n + e.done, 0)
@@ -71,7 +71,7 @@ export default function InfoPanel({
         </div>
 
         <div className="mt-4 space-y-1.5">
-          {families.map((family) => {
+          {rails.map((family) => {
             const entry = stats.byFamily.get(family.id)
             if (!entry || entry.total === 0) return null
             const p = Math.round((entry.done / entry.total) * 100)
