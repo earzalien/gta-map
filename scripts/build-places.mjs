@@ -110,7 +110,10 @@ for (const [key, v] of Object.entries(raw)) {
   if (!Array.isArray(v)) continue
   const [name, pos, , realWorld, , , tags] = v
   if (!Array.isArray(pos) || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) continue
-  if (!name) {
+  // « ? » = bâtiment sans nom connu côté gtadb (2 742 entrées) : aucune
+  // information à afficher, on les écarte plutôt que d'en faire des points
+  // « non typés » qui polluent la recherche et les compteurs.
+  if (!name || name.trim().startsWith('?')) {
     dropped++
     continue
   }
