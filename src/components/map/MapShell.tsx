@@ -591,7 +591,7 @@ export default function MapShell() {
               </p>
             )}
 
-            <PhotoPair id={selected.i} name={selected.n} />
+            <PhotoPair key={selected.i} id={selected.i} name={selected.n} />
 
             <textarea
               value={note}
