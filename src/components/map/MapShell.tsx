@@ -34,6 +34,7 @@ const MapCanvas = dynamic(() => import('./MapCanvas'), {
 type MapApi = {
   zoomBy: (delta: number) => void
   fit: () => void
+  resetNorth: () => void
   tileUrlsForView: (maxZoom: number) => string[]
 }
 
@@ -55,6 +56,7 @@ export default function MapShell() {
   const [copied, setCopied] = useState(false)
   const [download, setDownload] = useState<{ total: number; done: number } | null>(null)
   const [offline, setOffline] = useState(false)
+  const [rotation, setRotation] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   const [visible, setVisible] = useState<Set<string>>(new Set())
@@ -412,6 +414,7 @@ export default function MapShell() {
             onMeasure={setMeasure}
             onPick={pickMarker}
             onSelect={select}
+            onRotation={(rad) => setRotation(Math.abs(rad) < 0.001 ? 0 : rad)}
             onReady={(api) => {
               apiRef.current = api
             }}
@@ -512,6 +515,27 @@ export default function MapShell() {
             ⤢
           </button>
         </div>
+
+        {/* Boussole : n'apparaît que si la carte est tournée */}
+        {Math.abs(rotation) > 0.001 && (
+          <button
+            onClick={() => apiRef.current?.resetNorth()}
+            title="Remettre le nord en haut"
+            aria-label="Remettre le nord en haut"
+            className="absolute right-3 top-40 grid size-11 place-items-center rounded-md border border-orange-400/40 bg-[#0b1220]/90 text-orange-300 backdrop-blur transition-colors hover:bg-orange-400/15"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-6"
+              style={{ transform: `rotate(${-rotation}rad)` }}
+              aria-hidden="true"
+            >
+              <path d="M12 2.5 18 19l-6-3.5L6 19z" fill="currentColor" opacity="0.9" />
+              <path d="M12 2.5 12 15.5 6 19z" fill="currentColor" opacity="0.45" />
+            </svg>
+            <span className="absolute -bottom-4 text-[9px] font-semibold text-orange-300/80">N</span>
+          </button>
+        )}
 
         {/* Attribution (obligatoire, CC BY 4.0) */}
         <a
