@@ -83,13 +83,17 @@ function draw(size, { padding = 0 } = {}) {
 }
 
 await mkdir('public/icons', { recursive: true })
+await mkdir('src/app', { recursive: true })
 
 const targets = [
+  // PWA (manifeste)
   ['public/icons/icon-192.png', 192, {}],
   ['public/icons/icon-512.png', 512, {}],
   // Maskable : l'icône doit tenir dans un cercle de sécurité (~80 %).
   ['public/icons/icon-maskable-512.png', 512, { padding: 0.55 }],
-  ['public/apple-icon.png', 180, {}],
+  // Favicon d'onglet et icône iOS, servies par les conventions de l'App Router.
+  ['src/app/icon.png', 256, {}],
+  ['src/app/apple-icon.png', 180, {}],
 ]
 
 for (const [path, size, opts] of targets) {
