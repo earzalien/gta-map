@@ -3,6 +3,7 @@ node_modules
 .git
 .cache
 public/tiles
+public/photos
 tiles
 *.md
 Dockerfile

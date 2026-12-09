@@ -15,7 +15,8 @@
     "sheet": "node scripts/icon-sheet.mjs",
     "smoke": "node scripts/smoke.mjs",
     "smoke:offline": "node scripts/smoke-offline.mjs",
-    "extra:import": "node scripts/import-extra.mjs"
+    "extra:import": "node scripts/import-extra.mjs",
+    "photos": "node scripts/build-photos.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

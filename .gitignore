@@ -16,6 +16,15 @@ public/tiles/
 # Cache des scripts de données
 .cache/
 
+# Jeu de données externe non licencié (usage personnel, jamais versionné)
+data/private/
+
+# Vignettes de comparaison (gtadb, CC BY 4.0) — servies par nginx
+public/photos/
+
+# Généré par `npm run data` — reconstruit au build Docker
+public/data/places.json
+
 # Divers
 .DS_Store
 *.pem

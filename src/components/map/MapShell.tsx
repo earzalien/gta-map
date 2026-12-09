@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CategoryPanel from './CategoryPanel'
 import InfoPanel from './InfoPanel'
+import PhotoPair from './PhotoPair'
 import {
   buildCategories,
   categoryLabel,
@@ -590,6 +591,8 @@ export default function MapShell() {
                 {selected.r}
               </p>
             )}
+
+            <PhotoPair id={selected.i} name={selected.n} />
 
             <textarea
               value={note}

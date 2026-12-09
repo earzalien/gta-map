@@ -176,6 +176,28 @@ for (const [id, patch] of Object.entries(overrides)) {
  * scripts/import-extra.mjs qui les produit depuis un export de l'application.
  */
 let extraCount = 0
+let privateCount = 0
+
+/** data/private/ : jeu externe non licencié, non versionné (voir .gitignore). */
+if (existsSync('data/private')) {
+  const files = (await readdir('data/private')).filter((f) => f.endsWith('.json'))
+  for (const file of files) {
+    const parsed = JSON.parse(await readFile(`data/private/${file}`, 'utf8'))
+    const list = Array.isArray(parsed) ? parsed : (parsed.places ?? [])
+    for (const entry of list) {
+      if (!entry || !Number.isFinite(entry.x) || !Number.isFinite(entry.y) || !entry.n) continue
+      places.push({
+        i: `p-${places.length}`,
+        n: entry.n,
+        c: normalise(entry.c),
+        x: Math.round(entry.x * 100) / 100,
+        y: Math.round(entry.y * 100) / 100,
+      })
+      privateCount++
+    }
+  }
+}
+
 if (existsSync('data/extra')) {
   const files = (await readdir('data/extra')).filter((f) => f.endsWith('.json'))
   for (const file of files) {
@@ -216,7 +238,7 @@ console.log(`${places.length} lieux → ${OUT}`)
 console.log(`catégories : ${top.length} · repli building : ${share.toFixed(1)} %`)
 console.log(`sous-typés par le nom : ${subtyped} · sans nom (ignorés) : ${dropped}`)
 console.log(`corrections manuelles appliquées : ${applied}/${Object.keys(overrides).filter((k) => !k.startsWith('$')).length}`)
-console.log(`compléments data/extra : ${extraCount}`)
+console.log(`compléments data/extra : ${extraCount} · data/private : ${privateCount}`)
 if (unknown.size > 0) {
   console.log(
     'tags gtadb non référencés (→ building) :',

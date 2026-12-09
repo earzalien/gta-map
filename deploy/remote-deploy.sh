@@ -29,5 +29,8 @@ fi
   cd deploy
   docker compose -f docker-compose.prod.yml --env-file ../.env.prod up -d --build
 
+  # Le cache de build atteignait 10 Go : on le borne.
+  docker builder prune -f --keep-storage 3GB >/dev/null 2>&1 || true
+
   echo "=== $(date -u '+%Y-%m-%dT%H:%M:%SZ') terminé (commit $(cd "$APP" && git rev-parse --short HEAD))"
 } 2>&1 | tee -a "$LOG"

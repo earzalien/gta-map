@@ -9,9 +9,13 @@ RUN npm ci
 FROM node:24-alpine AS builder
 WORKDIR /app
 ARG NEXT_PUBLIC_TILE_URL
+ARG NEXT_PUBLIC_PHOTO_URL
 ENV NEXT_PUBLIC_TILE_URL=$NEXT_PUBLIC_TILE_URL
+ENV NEXT_PUBLIC_PHOTO_URL=$NEXT_PUBLIC_PHOTO_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Régénère public/data/places.json (gtadb + data/extra + data/private si présent).
+RUN npm run data
 RUN npm run build
 
 FROM node:24-alpine AS runner

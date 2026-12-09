@@ -88,6 +88,26 @@ doit être complétée.
   Convention : 1 unité de jeu = 1 m (le moteur de GTA travaille en mètres).
 - **Persistance** : catégories visibles, trouvés, favoris et réglages en `localStorage`.
 
+## Comparatif « en jeu / réalité »
+
+gtadb publie, pour chaque bâtiment, **deux photos** : `L<id>,ig.jpg` (capture en jeu) et
+`L<id>,rl.jpg` (le bâtiment réel), sous CC BY 4.0, dans `map/photos/6/` du dépôt.
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/rolux/gtadb.org ../gtadb-photos
+cd ../gtadb-photos && git sparse-checkout set --no-cone '/map/photos/6/*' && git checkout
+cd - && npm run photos        # vignettes WebP 480 px → public/photos/
+```
+
+- Sortie dans `public/photos/` : **non versionnée** et exclue de l'image Docker (trop
+  volumineuse). En local, Next la sert ; en production, `gta-tiles` la monte en lecture
+  seule sous `/photos/`.
+- L'URL de base est `NEXT_PUBLIC_PHOTO_URL` (défaut `/photos/`, en prod
+  `https://gtatile.ressegaire.com/photos/`).
+- La fiche d'un lieu affiche les deux vignettes côte à côte ; les fichiers absents sont
+  masqués silencieusement.
+- Sync vers le serveur : `rsync -az --delete public/photos/ ubuntu@51.91.121.179:/home/ubuntu/gta-map/public/photos/`
+
 ## Suivi personnel
 
 Aucun compte : tout est dans `localStorage`, sous le préfixe `gta-map:`.
