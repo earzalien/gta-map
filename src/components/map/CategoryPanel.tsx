@@ -58,6 +58,8 @@ export default function CategoryPanel({
   }, [matchingCategories])
 
   const shown = categories.filter((c) => visible.has(c.id)).length
+  const allShown = shown === categories.length && categories.length > 0
+  const allIds = useMemo(() => categories.map((c) => c.id), [categories])
 
   return (
     <aside className="pointer-events-auto flex h-full w-full flex-col overflow-hidden border-r border-white/10 bg-[#0b1220]/95 backdrop-blur">
@@ -74,6 +76,22 @@ export default function CategoryPanel({
             {shown} / {categories.length} catégories
           </span>
           <span>{places.length} lieux</span>
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button
+            onClick={() => onToggleFamily(allIds, true)}
+            disabled={allShown}
+            className="rounded-md border border-white/15 px-2 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/10 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
+          >
+            Tout afficher
+          </button>
+          <button
+            onClick={() => onToggleFamily(allIds, false)}
+            disabled={shown === 0}
+            className="rounded-md border border-white/15 px-2 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/10 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
+          >
+            Tout masquer
+          </button>
         </div>
       </div>
 
