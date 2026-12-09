@@ -1,36 +1,176 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GTA Map — carte interactive de Leonida
 
-## Getting Started
+Carte personnelle de Grand Theft Auto VI : 5 465 lieux (bâtiments, commerces, hôtels,
+transports…) placés sur les tuiles de [gtadb.org](https://map.gtadb.org), avec leur
+équivalent réel quand il est connu.
 
-First, run the development server:
+Pas de compte, pas de publicité, pas de base de données : l'état utilisateur vit dans
+`localStorage`, le reste est statique.
+
+## Stack
+
+| Brique | Choix |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
+| Styles | Tailwind CSS 4 |
+| Carte | [OpenLayers](https://openlayers.org) 10 |
+| Tuiles | raster XYZ, `{z}/{z},{y},{x}.jpg` (format gtadb) |
+| Données | JSON statique, `public/data/places.json` |
+| État | `localStorage` (`found`, `favorites`, réglages) |
+| PWA | service worker écrit à la main + `app/manifest.ts` |
+| Déploiement | Docker (image standalone) derrière nginx, tuiles servies à part |
+
+## Démarrer
 
 ```bash
+npm install
+npm run data      # construit public/data/places.json depuis gtadb (cache .cache/)
+npm run tiles     # télécharge les tuiles zoom 0..4 dans public/tiles (~14 Mo)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run verify` assemble un niveau de zoom et dessine un point pour chaque lieu dans
+`.cache/calibration.png` : c'est le moyen le plus rapide de vérifier que le calage
+coordonnées ↔ tuiles est bon, sans navigateur.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Le système de coordonnées
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Tout est en **unités de jeu**, pas en lat/lng.
 
-## Learn More
+- Le monde fait **32 768 × 32 768 unités**, centré sur l'origine : `[-16384, +16384]`.
+- Découpage **4 · 2^z** tuiles par côté, tuiles de 256 px.
+- Résolution : `32768 / (4 · 2^z · 256)` = **32 unités/px au zoom 0**, 0,5 au zoom 6.
+- Une tuile `(z, x, y)` couvre `west = x · tileUnits − 16384`, `north = 16384 − y · tileUnits`.
 
-To learn more about Next.js, take a look at the following resources:
+Ces constantes viennent de `maps.gtadb.org/maps3d.js` (`map3d6MapSize`, `map3d6MapZero`,
+`tilesPerSide`). Elles sont regroupées dans `src/lib/map-config.ts` : c'est le seul fichier
+à toucher si la géométrie change (autre jeu, autre jeu de tuiles).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Piège** : l'ordre des indices dans le nom de fichier gtadb est `{z},{y},{x}` — y avant x.
+Le gabarit d'URL par défaut le respecte ; si tu renommes les tuiles en `{z}/{x}/{y}.jpg`,
+change `NEXT_PUBLIC_TILE_URL`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Données
 
-## Deploy on Vercel
+`scripts/build-places.mjs` convertit `map/data/6/landmarks.json` de gtadb en un format
+compact :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```json
+{ "i": "L1", "n": "Vice Regal Hotel, Washington Beach", "c": "hotel", "x": 1409.4, "y": 2803.2, "r": "The Ritz-Carlton Bal Harbour, …" }
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `i` identifiant stable (sert aux liens `#loc=L1` et au `localStorage`)
+- `c` catégorie (déduite des tags, `building` par défaut)
+- `x`, `y` coordonnées en unités de jeu
+- `r` équivalent réel (facultatif)
+
+Pour ajouter tes propres points : ajoute-les dans le JSON avec un `i` unique qui ne
+commence pas par `L` (par exemple `perso-1`), puis relance le build. Les marques
+« trouvé » restent valides tant que les identifiants ne changent pas.
+
+Libellés et couleurs des catégories : `src/lib/places.ts` (`LABELS`, `PALETTE`).
+
+## PWA
+
+- `public/sw.js` : navigation réseau-d'abord, `/_next/static` en cache-first,
+  `/data/*.json` en stale-while-revalidate, tuiles en cache-first avec plafond de
+  2 500 tuiles (~100 Mo) pour ne pas saturer le quota du navigateur.
+- `src/app/manifest.ts` : manifeste généré par Next.
+- `src/components/pwa/PwaRegister.tsx` : enregistrement du service worker et bouton
+  « Installer l'application » via `beforeinstallprompt`.
+- Le service worker **n'est enregistré qu'en production** (`NODE_ENV === 'production'`),
+  pour éviter de cacher des assets pendant le développement.
+
+Après une mise à jour de la stratégie de cache, incrémente `VERSION` dans `public/sw.js` :
+les anciens caches sont supprimés à l'activation.
+
+## Déploiement sur VPS
+
+### 1. DNS (Cloudflare)
+
+| Nom | Type | Valeur | Proxy |
+|---|---|---|---|
+| `gta` | A | IP du VPS | ✅ |
+| `tile.gta` | A | IP du VPS | ✅ |
+
+### 2. Tuiles
+
+```bash
+sudo mkdir -p /srv/gta
+bash scripts/fetch-tiles.sh 6 /srv/gta/tiles   # zoom 0..6, ~1 Go
+sudo chown -R www-data:www-data /srv/gta/tiles
+```
+
+Mise à jour : relancer la même commande, `cp` écrase les tuiles existantes. Les noms ne
+changent pas, donc le cache navigateur reste valide (d'où le `immutable` côté nginx —
+pense à changer de dossier, ex. `day-2027…`, si gtadb republie un jeu différent).
+
+### 3. Application
+
+```bash
+git clone https://github.com/earzalien/gta-map.git /srv/gta/app
+cd /srv/gta/app
+NEXT_PUBLIC_TILE_URL='https://tile.gta.ressegaire.com/{z}/{z},{y},{x}.jpg' \
+  docker compose up -d --build
+```
+
+> `NEXT_PUBLIC_TILE_URL` est **figé au build** (variable `NEXT_PUBLIC_*`). Changer d'URL de
+> tuiles impose `docker compose up -d --build`, pas un simple redémarrage.
+
+Le conteneur n'écoute que sur `127.0.0.1:3000` ; nginx fait le reste :
+
+```bash
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/gta
+sudo ln -s /etc/nginx/sites-available/gta /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d gta.ressegaire.com -d tile.gta.ressegaire.com
+```
+
+Mise à jour de l'app :
+
+```bash
+cd /srv/gta/app && git pull && docker compose up -d --build
+```
+
+### Sans Docker
+
+```bash
+npm ci && npm run build
+NEXT_PUBLIC_TILE_URL='…' npm run build   # la variable doit être présente au build
+PORT=3000 node .next/standalone/server.js
+```
+
+(avec `public/` et `.next/static/` copiés à côté de `server.js`, comme dans le Dockerfile)
+
+## Licences
+
+- **Données et tuiles** : gtadb.org et contributeurs, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  L'attribution est affichée sur la carte et en pied de page — elle doit le rester.
+- **Code** : le tien.
+- Grand Theft Auto VI appartient à Rockstar Games / Take-Two. Projet de fans non officiel.
+
+## Structure
+
+```
+src/
+  app/               page, layout, manifest, styles
+  components/map/    MapShell (état + UI), MapCanvas (OpenLayers), CategoryPanel
+  components/pwa/    enregistrement du service worker + bouton d'installation
+  lib/               map-config (géométrie), places (types/catégories), store (localStorage)
+public/
+  data/places.json   lieux (généré)
+  tiles/             tuiles locales de dev (ignorées par git)
+  sw.js, offline.html, icons/
+scripts/             build-places, fetch-tiles, gen-icons, verify-calibration
+deploy/nginx.conf    reverse proxy + service des tuiles
+```
+
+## Volontairement absent
+
+- **Comptes / auth** : rien à administrer, rien à fuiter.
+- **SQLite** : inutile ici. L'état est par navigateur et les lieux sont immuables ; une base
+  n'apporterait qu'un serveur à maintenir. Si un jour tu veux retrouver tes marques sur
+  plusieurs appareils, la voie minimale est une route `api/state` + SQLite côté serveur,
+  protégée par un jeton partagé (pas de comptes) — le module `src/lib/store.ts` est écrit
+  pour qu'on puisse lui ajouter un backend sans toucher aux composants.
+- **Publicité / analytics**.
