@@ -14,7 +14,8 @@
     "lint:data": "node scripts/lint-places.mjs",
     "sheet": "node scripts/icon-sheet.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "smoke:offline": "node scripts/smoke-offline.mjs"
+    "smoke:offline": "node scripts/smoke-offline.mjs",
+    "extra:import": "node scripts/import-extra.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

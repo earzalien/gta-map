@@ -152,6 +152,20 @@ Pour ajouter tes propres points, passe par `data/overrides.json` (jamais par
 }
 ```
 
+### Compléter les données (collectibles, cascades…)
+
+gtadb ne contient **que des bâtiments** : ni cartes à collectionner, ni cascades, ni
+météorites. Ces collections se construisent à la main dans `data/extra/` (un JSON par
+collection, format décrit dans `data/extra/README.md`).
+
+Boucle de capture, depuis le téléphone en jouant :
+
+1. bouton **⚲** → clic sur le lieu, catégorie et nom ;
+2. panneau **◎** → « Exporter mes données » ;
+3. sur le poste : `npm run extra:import ~/Downloads/gta-map-<date>.json --file cartes` ;
+4. `npm run data && npm run lint:data`, puis commit — les repères deviennent des
+   données de la carte.
+
 `npm run lint:data` contrôle le jeu de données avant publication : identifiants dupliqués,
 coordonnées hors monde, catégories inconnues, noms vides, doublons à moins de 8 unités.
 Il sort en erreur (exit 1) sur les cas bloquants.
