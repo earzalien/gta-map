@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.cache
+public/tiles
+public/photos
+tiles
+*.md
+Dockerfile
+docker-compose.yml
+deploy

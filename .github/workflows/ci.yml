@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # public/data/places.json n'est plus versionné : il est régénéré à partir
+      # de gtadb, data/extra et data/private (absent en CI).
+      - name: Génération des données
+        run: npm run data
+
+      - name: Contrôle des données
+        run: npm run lint:data
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_TILE_URL: https://gtatile.ressegaire.com/{z}/{z},{y},{x}.jpg
+
+  deploy:
+    name: Déploiement VPS3
+    needs: verifier
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déclencher le déploiement
+        env:
+          KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
+            -i ~/.ssh/deploy "$USER@$HOST" deploy

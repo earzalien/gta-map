@@ -1,0 +1,53 @@
+# docker-compose.prod.yml — carte GTA sur VPS3 (Traefik, réseau traefik-prod)
+#
+#   cd /home/ubuntu/gta-map/deploy
+#   docker compose -f docker-compose.prod.yml --env-file ../.env.prod up -d --build
+#
+# NEXT_PUBLIC_TILE_URL est un build arg : la valeur est figée dans le bundle.
+name: gta-map
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL}
+        NEXT_PUBLIC_PHOTO_URL: ${NEXT_PUBLIC_PHOTO_URL}
+    image: gta-map:latest
+    container_name: gta-map
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    # Port local pour les vérifications à chaud ; Traefik passe par le réseau.
+    ports:
+      - "127.0.0.1:3020:3000"
+    networks:
+      - traefik-prod
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  tiles:
+    image: nginx:alpine
+    container_name: gta-tiles
+    restart: unless-stopped
+    volumes:
+      - ../tiles:/usr/share/nginx/html:ro
+      - ../public/photos:/srv/photos:ro
+      - ./tiles.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - traefik-prod
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+
+networks:
+  traefik-prod:
+    external: true
