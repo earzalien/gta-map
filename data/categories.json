@@ -1,849 +1,1003 @@
 {
-  "$comment": "Référentiel des catégories : libellé FR, glyphe Phosphor, famille. Source : gtadb tags + curation manuelle.",
-  "families": {
-    "batiment": {
-      "label": "Bâti",
+  "$comment": "Référentiel : rail (10, axe « ce que je cherche ») → section (facultative) → catégorie. Couleur = section si définie, sinon rail.",
+  "rails": {
+    "lieux": {
+      "label": "Lieux & bâti",
+      "icon": "buildings",
       "color": "#64748b"
     },
-    "commerce": {
-      "label": "Shopping",
+    "commerces": {
+      "label": "Commerces",
+      "icon": "storefront",
       "color": "#38bdf8"
     },
     "restauration": {
       "label": "Restauration",
+      "icon": "fork-knife",
       "color": "#f97316"
+    },
+    "sorties": {
+      "label": "Sorties & loisirs",
+      "icon": "ticket",
+      "color": "#facc15"
     },
     "hebergement": {
       "label": "Hébergement",
+      "icon": "bed",
       "color": "#a78bfa"
     },
-    "transport": {
+    "transports": {
       "label": "Transports",
+      "icon": "car-profile",
       "color": "#22d3ee"
-    },
-    "public": {
-      "label": "Services publics",
-      "color": "#f43f5e"
-    },
-    "loisirs": {
-      "label": "Loisirs",
-      "color": "#facc15"
-    },
-    "armes": {
-      "label": "Armes & marché noir",
-      "color": "#ef4444"
-    },
-    "style": {
-      "label": "Style",
-      "color": "#ec4899"
-    },
-    "nature": {
-      "label": "Nature",
-      "color": "#4ade80"
-    },
-    "divers": {
-      "label": "Divers",
-      "color": "#94a3b8"
-    },
-    "perso": {
-      "label": "Mes repères",
-      "color": "#fb923c"
     },
     "collectibles": {
       "label": "À collectionner",
+      "icon": "cards",
       "color": "#d97706"
+    },
+    "defis": {
+      "label": "Défis & cascades",
+      "icon": "parachute",
+      "color": "#84cc16"
+    },
+    "braquages": {
+      "label": "Braquages & armes",
+      "icon": "vault",
+      "color": "#ef4444"
+    },
+    "style": {
+      "label": "Style & soins",
+      "icon": "t-shirt",
+      "color": "#ec4899"
+    },
+    "perso": {
+      "label": "Mes repères",
+      "icon": "push-pin",
+      "color": "#fb923c"
+    }
+  },
+  "sections": {
+    "cartes-vice-city": {
+      "label": "Cartes · Vice City",
+      "color": "#f472b6"
+    },
+    "cartes-liberty": {
+      "label": "Cartes · Liberty City",
+      "color": "#60a5fa"
+    },
+    "cartes-los-santos": {
+      "label": "Cartes · Los Santos",
+      "color": "#fbbf24"
+    },
+    "cartes-divers": {
+      "label": "Cartes · Divers",
+      "color": "#c084fc"
+    },
+    "objets": {
+      "label": "Objets",
+      "color": "#d97706"
+    },
+    "medias": {
+      "label": "Médias & art",
+      "color": "#a16207"
+    },
+    "routier": {
+      "label": "Routier",
+      "color": "#22d3ee"
+    },
+    "commun": {
+      "label": "Transports en commun",
+      "color": "#0891b2"
+    },
+    "vehicules": {
+      "label": "Véhicules",
+      "color": "#67e8f9"
+    },
+    "argent": {
+      "label": "Argent",
+      "color": "#ef4444"
+    },
+    "armes": {
+      "label": "Armes",
+      "color": "#b91c1c"
+    },
+    "bati": {
+      "label": "Bâti",
+      "color": "#64748b"
+    },
+    "institutions": {
+      "label": "Institutions",
+      "color": "#94a3b8"
     }
   },
   "categories": {
     "building": {
       "label": "Non typés",
       "icon": "buildings",
-      "family": "batiment"
+      "rail": "lieux",
+      "section": "bati"
     },
     "residential": {
       "label": "Résidentiel",
       "icon": "house",
-      "family": "batiment"
+      "rail": "lieux",
+      "section": "bati"
     },
     "office": {
       "label": "Bureaux",
       "icon": "briefcase",
-      "family": "batiment"
+      "rail": "lieux",
+      "section": "bati"
     },
     "industrial": {
       "label": "Industriel",
       "icon": "factory",
-      "family": "batiment"
+      "rail": "lieux",
+      "section": "bati"
     },
     "construction": {
       "label": "En construction",
       "icon": "hard-hat",
-      "family": "batiment"
+      "rail": "lieux",
+      "section": "bati"
     },
     "mirrored": {
       "label": "Répliques",
       "icon": "copy",
-      "family": "batiment"
+      "rail": "lieux",
+      "section": "bati"
     },
     "retail": {
       "label": "Commerces",
       "icon": "storefront",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "supermarket": {
       "label": "Supermarchés",
       "icon": "shopping-cart",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "convenience": {
       "label": "Supérettes",
       "icon": "shopping-cart",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "electronics": {
       "label": "Électronique",
       "icon": "device-mobile",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "clothes": {
       "label": "Vêtements",
       "icon": "t-shirt",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "shoes": {
       "label": "Chaussures",
       "icon": "sneaker",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "jewelry": {
       "label": "Bijouteries",
       "icon": "diamond",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "pharmacy": {
       "label": "Pharmacies",
       "icon": "pill",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "bikeshop": {
       "label": "Magasins de vélos",
       "icon": "bicycle",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "restaurant": {
       "label": "Restaurants",
       "icon": "fork-knife",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "food": {
       "label": "Restauration rapide",
       "icon": "hamburger",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "fastfood": {
       "label": "Fast-food",
       "icon": "bowl-food",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "bar": {
       "label": "Bars",
       "icon": "beer-stein",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "drinks": {
       "label": "Débits de boissons",
       "icon": "martini",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "liquor": {
       "label": "Vins & spiritueux",
       "icon": "wine",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "hotel": {
       "label": "Hôtels",
       "icon": "bed",
-      "family": "hebergement"
+      "rail": "hebergement"
     },
     "safehouse": {
       "label": "Planques",
       "icon": "house-line",
-      "family": "hebergement"
+      "rail": "hebergement"
     },
     "transportation": {
       "label": "Transports",
       "icon": "car-profile",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "bus": {
       "label": "Arrêts de bus",
       "icon": "bus",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "train": {
       "label": "Gares",
       "icon": "train",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "metro": {
       "label": "Métro",
       "icon": "tram",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "metromover": {
       "label": "Metromover",
       "icon": "tram",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "airport": {
       "label": "Aéroports",
       "icon": "airplane",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "airbase": {
       "label": "Bases aériennes",
       "icon": "airplane-tilt",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "marina": {
       "label": "Marinas",
       "icon": "boat",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "gas": {
       "label": "Stations-service",
       "icon": "gas-pump",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "garage": {
       "label": "Garages",
       "icon": "garage",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "modshop": {
       "label": "Ateliers de tuning",
       "icon": "wrench",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "pay'n'spray": {
       "label": "Pay 'n' Spray",
       "icon": "paint-brush",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "carwash": {
       "label": "Lavages auto",
       "icon": "drop",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "government": {
       "label": "Bâtiments publics",
       "icon": "bank",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "bank": {
       "label": "Banques",
       "icon": "bank",
-      "family": "public"
+      "rail": "braquages",
+      "section": "argent"
     },
     "police": {
       "label": "Commissariats",
       "icon": "shield",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "jail": {
       "label": "Prisons",
       "icon": "lock",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "hospital": {
       "label": "Hôpitaux",
       "icon": "first-aid-kit",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "church": {
       "label": "Lieux de culte",
       "icon": "church",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "utilities": {
       "label": "Réseaux",
       "icon": "plug",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "leisure": {
       "label": "Loisirs",
       "icon": "ticket",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "events": {
       "label": "Événements",
       "icon": "confetti",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "nightclub": {
       "label": "Boîtes de nuit",
       "icon": "music-notes",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "stripclub": {
       "label": "Clubs",
       "icon": "martini",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "gym": {
       "label": "Salles de sport",
       "icon": "barbell",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "golf": {
       "label": "Golfs",
       "icon": "golf",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "tennis": {
       "label": "Tennis",
       "icon": "tennis-ball",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "volleyball": {
       "label": "Volley",
       "icon": "volleyball",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "racetrack": {
       "label": "Circuits",
       "icon": "flag-checkered",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "ferriswheel": {
       "label": "Grande roue",
       "icon": "ticket",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "ice": {
       "label": "Patinoires",
       "icon": "snowflake",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "recreation": {
       "label": "Récréation",
       "icon": "volleyball",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "sculpture": {
       "label": "Sculptures",
       "icon": "shapes",
-      "family": "loisirs"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "curiosity": {
       "label": "Curiosités",
       "icon": "magnifying-glass",
-      "family": "loisirs"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "guns": {
       "label": "Armureries",
       "icon": "crosshair",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "fence": {
       "label": "Receleurs",
       "icon": "scales",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "argent"
     },
     "vendor": {
       "label": "Vendeurs",
       "icon": "storefront",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "hair": {
       "label": "Coiffure",
       "icon": "scissors",
-      "family": "style"
+      "rail": "style"
     },
     "tattoos": {
       "label": "Tatouages",
       "icon": "pen-nib",
-      "family": "style"
+      "rail": "style"
     },
     "natural": {
       "label": "Sites naturels",
       "icon": "tree",
-      "family": "nature"
+      "rail": "lieux",
+      "section": "bati"
     },
     "agriculture": {
       "label": "Agriculture",
       "icon": "plant",
-      "family": "nature"
+      "rail": "lieux",
+      "section": "bati"
     },
     "landmark": {
       "label": "Lieux emblématiques",
       "icon": "flag-banner",
-      "family": "divers"
+      "rail": "lieux",
+      "section": "bati"
     },
     "school": {
       "label": "Écoles",
       "icon": "graduation-cap",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "stadium": {
       "label": "Stades & arènes",
       "icon": "soccer-ball",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "custom": {
       "label": "Mes repères",
       "icon": "push-pin",
-      "family": "perso"
+      "rail": "perso"
     },
     "collectible-card": {
       "label": "Cartes à collectionner",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-divers"
     },
     "stunt-jump": {
       "label": "Cascades",
       "icon": "arrow-up-right",
-      "family": "collectibles"
+      "rail": "defis"
     },
     "flight-stunt": {
       "label": "Cascades aériennes",
       "icon": "airplane-tilt",
-      "family": "collectibles"
+      "rail": "defis"
     },
     "base-jump": {
       "label": "Base-jumps",
       "icon": "parachute",
-      "family": "collectibles"
+      "rail": "defis"
     },
     "meteorite": {
       "label": "Météorites",
       "icon": "shooting-star",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "cocaine-flamingo": {
       "label": "Flamants roses",
       "icon": "bird",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "underwater-discovery": {
       "label": "Découvertes sous-marines",
       "icon": "fish",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "hidden-package": {
       "label": "Paquets cachés",
       "icon": "package",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "waink-landmark": {
       "label": "Lieux WAiNK",
       "icon": "camera",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "mural": {
       "label": "Fresques",
       "icon": "image",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "luxury-watch": {
       "label": "Montres de luxe",
       "icon": "watch",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "magazine": {
       "label": "Magazines",
       "icon": "book-open",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "unique-playlist": {
       "label": "Playlists uniques",
       "icon": "music-note",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "atm": {
       "label": "Distributeurs",
       "icon": "money",
-      "family": "public"
+      "rail": "braquages",
+      "section": "argent"
     },
     "bus-stop": {
       "label": "Arrêts de bus",
       "icon": "bus",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "standout-vehicle": {
       "label": "Véhicules remarquables",
       "icon": "car-profile",
-      "family": "transport"
+      "rail": "transports",
+      "section": "vehicules"
     },
     "under-the-bridge": {
       "label": "Sous les ponts",
       "icon": "bridge",
-      "family": "collectibles"
+      "rail": "defis"
     },
     "street-food": {
       "label": "Cuisine de rue",
       "icon": "bowl-food",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "safe": {
       "label": "Coffres-forts",
       "icon": "vault",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "argent"
     },
     "ev-charger": {
       "label": "Bornes de recharge",
       "icon": "lightning",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "ahol-street-art": {
       "label": "Art de rue d’Ahol",
       "icon": "image",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "random-event": {
       "label": "Événements aléatoires",
       "icon": "sparkle",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "basketball": {
       "label": "Paniers de basket",
       "icon": "basketball",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "yellow-loot-box": {
       "label": "Coffres à butin",
       "icon": "treasure-chest",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "unique-weapon": {
       "label": "Armes uniques",
       "icon": "crosshair",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "cafe-takeout": {
       "label": "Cafés à emporter",
       "icon": "coffee",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "helipad": {
       "label": "Héliports",
       "icon": "airplane",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "convenience-store": {
       "label": "Supérettes",
       "icon": "shopping-cart",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "gas-station": {
       "label": "Stations-service",
       "icon": "gas-pump",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "race": {
       "label": "Courses",
       "icon": "flag-checkered",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "style-magazine": {
       "label": "Magazines de style",
       "icon": "book-open",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "drone-race": {
       "label": "Courses de drones",
       "icon": "drone",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "knife-flight": {
       "label": "Vols sur la tranche",
       "icon": "knife",
-      "family": "collectibles"
+      "rail": "defis"
     },
     "gang-operation": {
       "label": "Opérations illégales",
       "icon": "users",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "argent"
     },
     "kenton-treasure": {
       "label": "Trésors de Kenton",
       "icon": "diamond",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "objets"
     },
     "card-nine1nine": {
       "label": "Cartes NINE1NINE",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-divers"
     },
     "card-legends-of-ratface": {
       "label": "Cartes Légendes de Ratface",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-divers"
     },
     "card-jack-of-hearts": {
       "label": "Cartes Jack of Hearts",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-divers"
     },
     "card-ed-comics": {
       "label": "Cartes ED Comics",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-divers"
     },
     "fishing": {
       "label": "Coins de pêche",
       "icon": "fish",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "waink-curiosity": {
       "label": "Curiosités WAiNK",
       "icon": "magnifying-glass",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "train-station": {
       "label": "Gares",
       "icon": "train",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "smash-n-grab": {
       "label": "Vols par effraction",
       "icon": "lock-open",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "argent"
     },
     "arcade": {
       "label": "Bornes d’arcade",
       "icon": "game-controller",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "card-vice-city-club-de-futbol": {
       "label": "Cartes Vice City Fútbol",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-vice-city"
     },
     "food-and-drink": {
       "label": "food-and-drink",
       "icon": "map-pin",
-      "family": "divers"
+      "rail": "restauration"
     },
     "card-los-santos-corkers": {
       "label": "Cartes Los Santos Corkers",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-los-santos"
     },
     "card-vice-city-narcos": {
       "label": "Cartes Vice City Narcos",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-vice-city"
     },
     "card-los-santos-panic": {
       "label": "Cartes Los Santos Panic",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-los-santos"
     },
     "card-los-santos-pounders": {
       "label": "Cartes Los Santos Pounders",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-los-santos"
     },
     "card-vice-city-manatees": {
       "label": "Cartes Vice City Manatees",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-vice-city"
     },
     "card-liberty-city-swingers": {
       "label": "Cartes Liberty City Swingers",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-liberty"
     },
     "card-vice-city-flamingos": {
       "label": "Cartes Vice City Flamingos",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-vice-city"
     },
     "waink-sculpture": {
       "label": "Sculptures WAiNK",
       "icon": "shapes",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "card-liberty-city-penetrators": {
       "label": "Cartes Liberty City Penetrators",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-liberty"
     },
     "card-liberty-city-wrath": {
       "label": "Cartes Liberty City Wrath",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-liberty"
     },
     "card-delights": {
       "label": "Cartes Delights",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-vice-city"
     },
     "souvenir-swimwear": {
       "label": "Souvenirs & maillots",
       "icon": "t-shirt",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "casual-street": {
       "label": "Streetwear",
       "icon": "t-shirt",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "footwear": {
       "label": "Chaussures",
       "icon": "sneaker",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "haircut": {
       "label": "Coiffure",
       "icon": "scissors",
-      "family": "style"
+      "rail": "style"
     },
     "shooting-range": {
       "label": "Stands de tir",
       "icon": "crosshair",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "noflusher-tag": {
       "label": "Marquages d’Antichasse",
       "icon": "paint-brush",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "wyman-car": {
       "label": "Voitures pour Wyman",
       "icon": "car-profile",
-      "family": "transport"
+      "rail": "transports",
+      "section": "vehicules"
     },
     "pool": {
       "label": "Tables de billard",
       "icon": "circle",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "vehicle-mod-shop": {
       "label": "Ateliers de tuning",
       "icon": "wrench",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "sportswear": {
       "label": "Sportswear",
       "icon": "t-shirt",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "card-backyard-wrestling": {
       "label": "Cartes Catch amateur",
       "icon": "cards",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "cartes-divers"
     },
     "city-town": {
       "label": "Villes et villages",
       "icon": "map-trifold",
-      "family": "divers"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "tattoo": {
       "label": "Tatouages",
       "icon": "pen-nib",
-      "family": "style"
+      "rail": "style"
     },
     "ammu-nation-standard": {
       "label": "Ammu-Nation classique",
       "icon": "crosshair",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "liquor-store": {
       "label": "Débits de boissons",
       "icon": "wine",
-      "family": "restauration"
+      "rail": "restauration"
     },
     "meditation": {
       "label": "Méditation",
       "icon": "flower-lotus",
-      "family": "loisirs"
+      "rail": "sorties"
     },
     "formal": {
       "label": "Tenues habillées",
       "icon": "t-shirt",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "big-bank": {
       "label": "Grandes banques",
       "icon": "bank",
-      "family": "public"
+      "rail": "braquages",
+      "section": "argent"
     },
     "payday-loan": {
       "label": "Prêts sur salaire",
       "icon": "money",
-      "family": "public"
+      "rail": "braquages",
+      "section": "argent"
     },
     "book-swap": {
       "label": "Boîtes à livres",
       "icon": "book-open",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "playlist": {
       "label": "Playlists uniques",
       "icon": "music-note",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "car-wash": {
       "label": "Lavages auto",
       "icon": "drop",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "police-station": {
-      "label": "Commissariats",
+      "label": "Postes de police",
       "icon": "shield",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "fire-station": {
       "label": "Casernes de pompiers",
       "icon": "fire",
-      "family": "public"
+      "rail": "lieux",
+      "section": "institutions"
     },
     "ammu-nation-pawn": {
       "label": "Ammu-Nation prêteur",
       "icon": "crosshair",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "ammu-nation-high-end": {
       "label": "Ammu-Nation premium",
       "icon": "crosshair",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "thrift": {
       "label": "Friperie",
       "icon": "t-shirt",
-      "family": "commerce"
+      "rail": "commerces"
     },
     "peewee-billboard": {
       "label": "Panneaux Peewees",
       "icon": "image",
-      "family": "collectibles"
+      "rail": "collectibles",
+      "section": "medias"
     },
     "vehicle-rental": {
       "label": "Location de véhicules",
       "icon": "key",
-      "family": "transport"
+      "rail": "transports",
+      "section": "routier"
     },
     "gang-compound": {
       "label": "Repaires de gangs",
       "icon": "users",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "argent"
     },
     "ammu-nation-hunting": {
       "label": "Ammu-Nation chasse",
       "icon": "crosshair",
-      "family": "armes"
+      "rail": "braquages",
+      "section": "armes"
     },
     "ferry-terminal": {
       "label": "Terminaux de ferry",
       "icon": "boat",
-      "family": "transport"
+      "rail": "transports",
+      "section": "commun"
     },
     "cinema": {
       "label": "Cinémas",
       "icon": "film-strip",
-      "family": "loisirs"
+      "rail": "sorties"
     }
   }
 }

@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import CategoryPanel from './CategoryPanel'
+import CategoryPanel, { type StatusFilter } from './CategoryPanel'
 import InfoPanel from './InfoPanel'
 import PhotoPair from './PhotoPair'
 import {
@@ -62,10 +62,7 @@ export default function MapShell() {
 
   const found = usePersistentSet(STORAGE_KEYS.found)
   const favorites = usePersistentSet(STORAGE_KEYS.favorites)
-  const [favoritesOnly, setFavoritesOnly] = usePersistentValue<boolean>(
-    STORAGE_KEYS.favoritesOnly,
-    false,
-  )
+  const [status, setStatus] = usePersistentValue<StatusFilter>(STORAGE_KEYS.status, 'all')
   const notes = usePersistentRecord<string>(STORAGE_KEYS.notes)
   const custom = usePersistentArray<Place>(STORAGE_KEYS.custom)
 
@@ -144,7 +141,7 @@ export default function MapShell() {
 
   const onlyCategory = useCallback((id: string) => setVisible(new Set([id])), [])
 
-  const toggleFamily = useCallback((ids: string[], on: boolean) => {
+  const toggleMany = useCallback((ids: string[], on: boolean) => {
     setVisible((prev) => {
       const next = new Set(prev)
       for (const id of ids) {
@@ -349,10 +346,12 @@ export default function MapShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [select, infoOpen])
 
-  const mapPlaces = useMemo(
-    () => (favoritesOnly ? allPlaces.filter((p) => favorites.value.has(p.i)) : allPlaces),
-    [allPlaces, favoritesOnly, favorites.value],
-  )
+  const mapPlaces = useMemo(() => {
+    if (status === 'all') return allPlaces
+    if (status === 'todo') return allPlaces.filter((p) => !found.value.has(p.i))
+    if (status === 'done') return allPlaces.filter((p) => found.value.has(p.i))
+    return allPlaces.filter((p) => favorites.value.has(p.i))
+  }, [allPlaces, status, found.value, favorites.value])
 
   const isFound = selected ? found.value.has(selected.i) : false
   const isFavorite = selected ? favorites.value.has(selected.i) : false
@@ -364,7 +363,9 @@ export default function MapShell() {
       places={mapPlaces}
       onToggle={toggleCategory}
       onOnly={onlyCategory}
-      onToggleFamily={toggleFamily}
+      onToggleMany={toggleMany}
+      status={status}
+      onStatus={setStatus}
       onPick={(p) => {
         select(p)
         setPanelOpen(false)
@@ -449,13 +450,11 @@ export default function MapShell() {
               ⚲ {custom.value.length}
             </button>
             <button
-              onClick={() => {
-                setFavoritesOnly(!favoritesOnly)
-              }}
-              aria-pressed={favoritesOnly}
+              onClick={() => setStatus(status === 'fav' ? 'all' : 'fav')}
+              aria-pressed={status === 'fav'}
               title="Afficher uniquement les favoris"
               className={`rounded-md border px-3 py-2 text-xs backdrop-blur transition-colors ${
-                favoritesOnly
+                status === 'fav'
                   ? 'border-orange-400/50 bg-orange-400/20 text-orange-200'
                   : 'border-white/15 bg-[#0b1220]/90 hover:bg-white/10'
               }`}

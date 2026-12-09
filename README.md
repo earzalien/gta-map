@@ -74,6 +74,30 @@ npm run sheet        # planche de contrôle → .cache/iconsheet.png
 famille de glyphes (game-icons.net CC BY 3.0, Material Symbols Apache 2.0), l'attribution
 doit être complétée.
 
+## Arborescence du panneau
+
+Trois niveaux, le niveau intermédiaire seulement quand un rail le justifie :
+
+```
+rail (11)  →  section (facultative)  →  catégorie (158)
+```
+
+- **Rail = « ce que je cherche »** : Lieux & bâti, Commerces, Restauration, Sorties &
+  loisirs, Hébergement, Transports, À collectionner, Défis & cascades, Braquages & armes,
+  Style & soins, Mes repères. Affiché en bande verticale à gauche du panneau.
+- **Section** : uniquement pour les rails qui dépassent ~15 catégories — les cartes par
+  ville (Vice City / Liberty / Los Santos / Divers), Objets / Médias pour les
+  collectionnables, Routier / Commun / Véhicules pour les transports, Argent / Armes pour
+  les braquages, Bâti / Institutions pour les lieux.
+- **Filtre d'état** transversal, sous la recherche : `Tout · À faire · Faits · ★`. Il agit
+  sur ce qui est *affiché sur la carte*, indépendamment du rail.
+- La couleur d'un marqueur = sa **section** si elle existe, sinon son **rail**. Les cartes
+  Vice City / Liberty / Los Santos ont donc chacune leur couleur.
+
+Référentiel : `data/categories.json` (`rails`, `sections`, `categories`). Pour ajouter une
+catégorie : une entrée avec `label`, `icon`, `rail` (+ `section` éventuelle), puis
+`npm run icons`.
+
 ## Interaction
 
 - **Regroupement** : les marqueurs proches sont fusionnés en amas (46 px au niveau de
