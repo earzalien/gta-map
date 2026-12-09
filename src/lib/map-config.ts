@@ -41,7 +41,7 @@ export const RESOLUTIONS: number[] = Array.from(
  * (l'ordre y puis x), dans un dossier par zoom.
  *
  * En production on peut pointer vers un sous-domaine dédié :
- *   NEXT_PUBLIC_TILE_URL=https://tile.gta.ressegaire.com/day/{z}/{y}/{x}.jpg
+ *   NEXT_PUBLIC_TILE_URL=https://gtatile.ressegaire.com/day/{z}/{y}/{x}.jpg
  */
 export const TILE_URL_TEMPLATE =
   process.env.NEXT_PUBLIC_TILE_URL ?? '/tiles/{z}/{z},{y},{x}.jpg'

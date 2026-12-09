@@ -94,7 +94,7 @@ Cible réelle : `51.91.121.179`, user `ubuntu`, Traefik v3 en file provider, ré
 | Nom | Type | Valeur | Proxy |
 |---|---|---|---|
 | `gta` | A | `51.91.121.179` | ✅ |
-| `tile.gta` | A | `51.91.121.179` | ✅ |
+| `gtatile` | A | `51.91.121.179` | ✅ |
 
 Les certificats sont émis par Traefik (Let's Encrypt, HTTP-01) au premier hit — le DNS doit
 résoudre **avant** de démarrer les conteneurs.
@@ -116,7 +116,7 @@ monté en lecture seule dans le conteneur `gta-tiles`.
 ```bash
 cd /home/ubuntu/gta-map
 cat > .env.prod <<'EOF'
-NEXT_PUBLIC_TILE_URL=https://tile.gta.ressegaire.com/{z}/{z},{y},{x}.jpg
+NEXT_PUBLIC_TILE_URL=https://gtatile.ressegaire.com/{z}/{z},{y},{x}.jpg
 EOF
 chmod 600 .env.prod
 
@@ -138,7 +138,7 @@ Traefik recharge seul (`watch: true`). Vérifier :
 
 ```bash
 curl -sI https://gta.ressegaire.com | head -3
-curl -sI "https://tile.gta.ressegaire.com/0/0,1,1.jpg" | grep -i "access-control\|content-type"
+curl -sI "https://gtatile.ressegaire.com/0/0,1,1.jpg" | grep -i "access-control\|content-type"
 ```
 
 ### Mise à jour
