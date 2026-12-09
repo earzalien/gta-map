@@ -17,6 +17,7 @@ import LineString from 'ol/geom/LineString'
 import Projection from 'ol/proj/Projection'
 import { addProjection } from 'ol/proj'
 import { defaults as defaultControls, ScaleLine } from 'ol/control'
+import { defaults as defaultInteractions } from 'ol/interaction'
 import { Circle as CircleStyle, Fill, Icon, Stroke, Style, Text } from 'ol/style'
 import { boundingExtent } from 'ol/extent'
 
@@ -52,8 +53,10 @@ type Props = {
   onReady?: (api: {
     zoomBy: (delta: number) => void
     fit: () => void
+    resetNorth: () => void
     tileUrlsForView: (maxZoom: number) => string[]
   }) => void
+  onRotation?: (radians: number) => void
 }
 
 /** Taille à l'écran (px CSS) selon le zoom. */
@@ -132,6 +135,7 @@ export default function MapCanvas({
   onMeasure,
   onPick,
   onReady,
+  onRotation,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<OlMap | null>(null)
@@ -149,6 +153,7 @@ export default function MapCanvas({
   const onSelectRef = useRef(onSelect)
   const onMeasureRef = useRef(onMeasure)
   const onReadyRef = useRef(onReady)
+  const onRotationRef = useRef(onRotation)
   // Affectation dans un effet : les règles React interdisent d'écrire une ref
   // pendant le rendu. Les gestionnaires d'événements lisent la valeur du
   // dernier rendu validé, ce qui suffit (ils s'exécutent après la peinture).
@@ -159,6 +164,7 @@ export default function MapCanvas({
     onSelectRef.current = onSelect
     onMeasureRef.current = onMeasure
     onReadyRef.current = onReady
+    onRotationRef.current = onRotation
     measureModeRef.current = measureMode
     pickModeRef.current = pickMode
     onPickRef.current = onPick
@@ -252,6 +258,10 @@ export default function MapCanvas({
     const map = new OlMap({
       target: containerRef.current,
       layers: [tiles, layer, measureLayer],
+      // Le pincement à deux doigts servait aussi à tourner la carte : c'est la
+      // cause des rotations involontaires pendant un zoom. La rotation reste
+      // possible au clavier/Alt+Maj, et le bouton boussole la remet à zéro.
+      interactions: defaultInteractions({ pinchRotate: false }),
       controls: defaultControls({ zoom: false, rotate: false }).extend([
         new ScaleLine({ bar: false }),
       ]),
@@ -277,6 +287,9 @@ export default function MapCanvas({
     }
     applyClusterDistance()
     map.on('moveend', applyClusterDistance)
+    map.getView().on('change:rotation', () => {
+      onRotationRef.current?.(map.getView().getRotation() ?? 0)
+    })
 
     map.getView().fit(MAP_EXTENT, { padding: [24, 24, 24, 24] })
 
@@ -286,6 +299,7 @@ export default function MapCanvas({
         view.animate({ zoom: (view.getZoom() ?? 2) + delta, duration: 200 })
       },
       fit: () => map.getView().fit(MAP_EXTENT, { padding: [24, 24, 24, 24], duration: 300 }),
+      resetNorth: () => map.getView().animate({ rotation: 0, duration: 250 }),
       // Liste des tuiles couvrant la vue courante, pour le préchargement hors ligne.
       tileUrlsForView: (maxZoom: number) => {
         const view = map.getView()
