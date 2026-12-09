@@ -119,7 +119,9 @@ export default function MapCanvas({
       style: (feature) => {
         const place = feature.get('place') as Place
         const resolution = mapRef.current?.getView().getResolution() ?? RESOLUTIONS[2]
-        const size = resolution < 0.6 ? 8 : resolution < 2.7 ? 6.5 : 5
+        const base = resolution < 0.6 ? 8 : resolution < 2.7 ? 6.5 : 5
+        // Les bâtiments sans type (75 % des lieux) restent une texture de fond.
+        const size = place.c === 'building' ? base * 0.55 : base
         return markerStyle(
           categoryColor(place.c),
           size,
