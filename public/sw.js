@@ -9,14 +9,14 @@
  *  - reste         : réseau, repli sur le cache
  */
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `gta-shell-${VERSION}`
 const DATA = `gta-data-${VERSION}`
 const ASSETS = `gta-assets-${VERSION}`
 const TILES = `gta-tiles-${VERSION}`
 
 /** Nombre de tuiles conservées (~256 px JPEG, ~40 Ko chacune). */
-const MAX_TILES = 2500
+const MAX_TILES = 5000
 
 const SHELL_URLS = ['/', '/offline.html', '/icons/icon-192.png', '/icons/icon-512.png']
 

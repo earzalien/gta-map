@@ -8,6 +8,8 @@ type Props = {
   found: Set<string>
   favorites: Set<string>
   customCount: number
+  download: { total: number; done: number } | null
+  onDownloadArea: (maxZoom: number) => void
   onExport: () => void
   onImport: (file: File) => void
   onClose: () => void
@@ -18,6 +20,8 @@ export default function InfoPanel({
   found,
   favorites,
   customCount,
+  download,
+  onDownloadArea,
   onExport,
   onImport,
   onClose,
@@ -102,6 +106,33 @@ export default function InfoPanel({
             <dd className="text-lg tabular-nums">{customCount}</dd>
           </div>
         </dl>
+
+        <div className="mt-5 rounded-lg border border-white/10 p-3">
+          <p className="text-xs font-medium text-white/70">Disponibilité hors ligne</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-white/35">
+            Télécharge les tuiles de la vue courante jusqu'au zoom quartier. Compte environ
+            1 500 tuiles pour l'île entière depuis le niveau de l'État.
+          </p>
+          <button
+            onClick={() => onDownloadArea(4)}
+            disabled={download !== null && download.done < download.total}
+            className="mt-2 w-full rounded-md border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10 disabled:opacity-50"
+          >
+            {download
+              ? download.done < download.total
+                ? `Téléchargement… ${download.done}/${download.total}`
+                : `✓ ${download.total} tuiles en cache`
+              : 'Télécharger cette zone'}
+          </button>
+          {download && download.done < download.total && (
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-orange-400 transition-all"
+                style={{ width: `${(download.done / Math.max(1, download.total)) * 100}%` }}
+              />
+            </div>
+          )}
+        </div>
 
         <div className="mt-4 flex gap-2">
           <button
