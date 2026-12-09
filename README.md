@@ -84,63 +84,78 @@ Libellés et couleurs des catégories : `src/lib/places.ts` (`LABELS`, `PALETTE`
 Après une mise à jour de la stratégie de cache, incrémente `VERSION` dans `public/sw.js` :
 les anciens caches sont supprimés à l'activation.
 
-## Déploiement sur VPS
+## Déploiement sur VPS3 (OVH, Traefik)
 
-### 1. DNS (Cloudflare)
+Cible réelle : `51.91.121.179`, user `ubuntu`, Traefik v3 en file provider, réseau
+`traefik-prod`, structure `/home/ubuntu/<app>/deploy/` + `.env.prod` à la racine.
+
+### 1. DNS (Cloudflare, zone ressegaire.com)
 
 | Nom | Type | Valeur | Proxy |
 |---|---|---|---|
-| `gta` | A | IP du VPS | ✅ |
-| `tile.gta` | A | IP du VPS | ✅ |
+| `gta` | A | `51.91.121.179` | ✅ |
+| `tile.gta` | A | `51.91.121.179` | ✅ |
+
+Les certificats sont émis par Traefik (Let's Encrypt, HTTP-01) au premier hit — le DNS doit
+résoudre **avant** de démarrer les conteneurs.
 
 ### 2. Tuiles
 
 ```bash
-sudo mkdir -p /srv/gta
-bash scripts/fetch-tiles.sh 6 /srv/gta/tiles   # zoom 0..6, ~1 Go
-sudo chown -R www-data:www-data /srv/gta/tiles
+cd /home/ubuntu/gta-map
+bash scripts/fetch-tiles.sh 6 ./tiles   # zoom 0..6, ~1 Go
 ```
 
-Mise à jour : relancer la même commande, `cp` écrase les tuiles existantes. Les noms ne
-changent pas, donc le cache navigateur reste valide (d'où le `immutable` côté nginx —
-pense à changer de dossier, ex. `day-2027…`, si gtadb republie un jeu différent).
+Le script fait un `git clone --filter=blob:none --no-checkout` du dépôt gtadb puis copie
+`maps/tiles/6/day/{0..N}/*.jpg` dans `tiles/{z}/`. Les noms de fichiers sont conservés
+(`{z},{y},{x}.jpg`), donc le gabarit d'URL par défaut reste valide. Le dossier `tiles/` est
+monté en lecture seule dans le conteneur `gta-tiles`.
 
-### 3. Application
+### 3. Application + tuiles
 
 ```bash
-git clone https://github.com/earzalien/gta-map.git /srv/gta/app
-cd /srv/gta/app
-NEXT_PUBLIC_TILE_URL='https://tile.gta.ressegaire.com/{z}/{z},{y},{x}.jpg' \
-  docker compose up -d --build
+cd /home/ubuntu/gta-map
+cat > .env.prod <<'EOF'
+NEXT_PUBLIC_TILE_URL=https://tile.gta.ressegaire.com/{z}/{z},{y},{x}.jpg
+EOF
+chmod 600 .env.prod
+
+cd deploy
+docker compose -f docker-compose.prod.yml --env-file ../.env.prod up -d --build
 ```
 
-> `NEXT_PUBLIC_TILE_URL` est **figé au build** (variable `NEXT_PUBLIC_*`). Changer d'URL de
-> tuiles impose `docker compose up -d --build`, pas un simple redémarrage.
+> `NEXT_PUBLIC_TILE_URL` est **figé au build**. Changer d'URL de tuiles impose
+> `up -d --build`, pas un simple redémarrage.
 
-Le conteneur n'écoute que sur `127.0.0.1:3000` ; nginx fait le reste :
+### 4. Traefik
 
 ```bash
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/gta
-sudo ln -s /etc/nginx/sites-available/gta /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d gta.ressegaire.com -d tile.gta.ressegaire.com
+sudo cp deploy/traefik/gta.yml /home/ubuntu/docker/traefik/dynamic/gta.yml
+sudo /usr/local/bin/fim-check.sh --update     # sinon alerte FIM à 00:15
 ```
 
-Mise à jour de l'app :
+Traefik recharge seul (`watch: true`). Vérifier :
 
 ```bash
-cd /srv/gta/app && git pull && docker compose up -d --build
+curl -sI https://gta.ressegaire.com | head -3
+curl -sI "https://tile.gta.ressegaire.com/0/0,1,1.jpg" | grep -i "access-control\|content-type"
 ```
 
-### Sans Docker
+### Mise à jour
 
 ```bash
-npm ci && npm run build
-NEXT_PUBLIC_TILE_URL='…' npm run build   # la variable doit être présente au build
+cd /home/ubuntu/gta-map && git pull
+cd deploy && docker compose -f docker-compose.prod.yml --env-file ../.env.prod up -d --build
+```
+
+### Sans Docker (autre VPS, nginx hôte)
+
+```bash
+npm ci && NEXT_PUBLIC_TILE_URL='…' npm run build
 PORT=3000 node .next/standalone/server.js
 ```
 
-(avec `public/` et `.next/static/` copiés à côté de `server.js`, comme dans le Dockerfile)
+(`public/` et `.next/static/` copiés à côté de `server.js`, comme dans le Dockerfile.)
 
 ## Licences
 
@@ -162,7 +177,7 @@ public/
   tiles/             tuiles locales de dev (ignorées par git)
   sw.js, offline.html, icons/
 scripts/             build-places, fetch-tiles, gen-icons, verify-calibration
-deploy/nginx.conf    reverse proxy + service des tuiles
+deploy/            compose prod, tiles.conf, traefik/gta.yml
 ```
 
 ## Volontairement absent
