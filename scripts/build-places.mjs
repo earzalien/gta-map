@@ -12,7 +12,7 @@
  *  2. sous-typage des bâtiments sans tag, par motif sur le nom.
  * Une catégorie inconnue du référentiel data/categories.json retombe sur `building`.
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 
 const SOURCE_URL =
@@ -170,6 +170,33 @@ for (const [id, patch] of Object.entries(overrides)) {
   }
 }
 
+/**
+ * Compléments maison : un fichier JSON par collection dans data/extra/.
+ * Format libre (tableau d'objets { i?, n, c, x, y, r? }) — voir
+ * scripts/import-extra.mjs qui les produit depuis un export de l'application.
+ */
+let extraCount = 0
+if (existsSync('data/extra')) {
+  const files = (await readdir('data/extra')).filter((f) => f.endsWith('.json'))
+  for (const file of files) {
+    const list = JSON.parse(await readFile(`data/extra/${file}`, 'utf8'))
+    if (!Array.isArray(list)) continue
+    for (const entry of list) {
+      if (!entry || !Number.isFinite(entry.x) || !Number.isFinite(entry.y) || !entry.n) continue
+      if (places.some((p) => p.i === entry.i)) continue
+      places.push({
+        i: entry.i || `x-${file.replace(/\.json$/, '')}-${places.length}`,
+        n: entry.n,
+        c: normalise(entry.c),
+        x: Math.round(entry.x * 100) / 100,
+        y: Math.round(entry.y * 100) / 100,
+        r: entry.r,
+      })
+      extraCount++
+    }
+  }
+}
+
 places.sort((a, b) => a.n.localeCompare(b.n))
 await mkdir('public/data', { recursive: true })
 await writeFile(
@@ -189,6 +216,7 @@ console.log(`${places.length} lieux → ${OUT}`)
 console.log(`catégories : ${top.length} · repli building : ${share.toFixed(1)} %`)
 console.log(`sous-typés par le nom : ${subtyped} · sans nom (ignorés) : ${dropped}`)
 console.log(`corrections manuelles appliquées : ${applied}/${Object.keys(overrides).filter((k) => !k.startsWith('$')).length}`)
+console.log(`compléments data/extra : ${extraCount}`)
 if (unknown.size > 0) {
   console.log(
     'tags gtadb non référencés (→ building) :',

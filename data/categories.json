@@ -48,6 +48,10 @@
     "perso": {
       "label": "Mes repères",
       "color": "#fb923c"
+    },
+    "collectibles": {
+      "label": "À collectionner",
+      "color": "#d97706"
     }
   },
   "categories": {
@@ -390,6 +394,71 @@
       "label": "Mes repères",
       "icon": "push-pin",
       "family": "perso"
+    },
+    "collectible-card": {
+      "label": "Cartes à collectionner",
+      "icon": "cards",
+      "family": "collectibles"
+    },
+    "stunt-jump": {
+      "label": "Cascades",
+      "icon": "arrow-up-right",
+      "family": "collectibles"
+    },
+    "flight-stunt": {
+      "label": "Cascades aériennes",
+      "icon": "airplane-tilt",
+      "family": "collectibles"
+    },
+    "base-jump": {
+      "label": "Base-jumps",
+      "icon": "parachute",
+      "family": "collectibles"
+    },
+    "meteorite": {
+      "label": "Météorites",
+      "icon": "shooting-star",
+      "family": "collectibles"
+    },
+    "cocaine-flamingo": {
+      "label": "Flamants roses",
+      "icon": "bird",
+      "family": "collectibles"
+    },
+    "underwater-discovery": {
+      "label": "Découvertes sous-marines",
+      "icon": "fish",
+      "family": "collectibles"
+    },
+    "hidden-package": {
+      "label": "Paquets cachés",
+      "icon": "package",
+      "family": "collectibles"
+    },
+    "waink-landmark": {
+      "label": "Lieux WAiNK",
+      "icon": "camera",
+      "family": "collectibles"
+    },
+    "mural": {
+      "label": "Fresques",
+      "icon": "image",
+      "family": "collectibles"
+    },
+    "luxury-watch": {
+      "label": "Montres de luxe",
+      "icon": "watch",
+      "family": "collectibles"
+    },
+    "magazine": {
+      "label": "Magazines",
+      "icon": "book-open",
+      "family": "collectibles"
+    },
+    "unique-playlist": {
+      "label": "Playlists uniques",
+      "icon": "music-note",
+      "family": "collectibles"
     }
   }
 }
