@@ -8,6 +8,8 @@ node_modules/
 out/
 build/
 
+# Tuiles locales (dossier de déploiement)
+tiles/
 # Tuiles locales (14 Mo, non versionnées — voir scripts/fetch-tiles.sh)
 public/tiles/
 
