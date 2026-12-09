@@ -36,8 +36,11 @@ export default function PhotoPair({ id, name }: { id: string; name: string }) {
   // Les photos n'existent que pour les landmarks gtadb (identifiants « L… »).
   if (!/^L\d+$/.test(id)) return null
 
-  const shots = SHOTS.filter((s) => !broken[s.key])
-  if (shots.length === 0) return null
+  // Beaucoup de bâtiments n'ont qu'une des deux photos (1 234 « en jeu » seules,
+  // 175 « réalité » seules). On garde les deux emplacements pour que les
+  // libellés ne glissent jamais sur la mauvaise image.
+  const nothing = SHOTS.every((s) => broken[s.key])
+  if (nothing) return null
 
   const fullSrc = (key: ShotKey) =>
     fullBroken[key] ? `${BASE}thumb/${id},${key}.webp` : `${BASE}full/${id},${key}.webp`
@@ -47,23 +50,29 @@ export default function PhotoPair({ id, name }: { id: string; name: string }) {
       <div className="mt-3">
         <p className="text-[11px] uppercase tracking-wider text-white/35">Comparatif</p>
         <div className="mt-1 grid grid-cols-2 gap-2">
-          {shots.map(({ key, label }) => (
-            <figure key={key}>
-              <button
-                onClick={() => setLightbox(key)}
-                className="block w-full overflow-hidden rounded-md border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60"
-                aria-label={`Agrandir : ${name} — ${label}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${BASE}thumb/${id},${key}.webp`}
-                  alt={`${name} — ${label}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.02]"
-                  onError={() => setBroken((prev) => ({ ...prev, [key]: true }))}
-                />
-              </button>
+          {SHOTS.map(({ key, label }) => (
+            <figure key={key} className="min-w-0">
+              {broken[key] ? (
+                <div className="grid aspect-[4/3] w-full place-items-center rounded-md border border-dashed border-white/10 text-[10px] text-white/25">
+                  indisponible
+                </div>
+              ) : (
+                <button
+                  onClick={() => setLightbox(key)}
+                  className="block w-full overflow-hidden rounded-md border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60"
+                  aria-label={`Agrandir : ${name} — ${label}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`${BASE}thumb/${id},${key}.webp`}
+                    alt={`${name} — ${label}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.02]"
+                    onError={() => setBroken((prev) => ({ ...prev, [key]: true }))}
+                  />
+                </button>
+              )}
               <figcaption className="mt-1 text-[10px] text-white/35">{label}</figcaption>
             </figure>
           ))}
