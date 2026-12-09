@@ -98,6 +98,12 @@ Référentiel : `data/categories.json` (`rails`, `sections`, `categories`). Pour
 catégorie : une entrée avec `label`, `icon`, `rail` (+ `section` éventuelle), puis
 `npm run icons`.
 
+## Pages
+
+- `/` : la carte seule, plein écran. **Pas de pied de page** : l'attribution reste sur la
+  carte (obligation CC BY) et le détail est sur une page dédiée.
+- `/sources` : licences, attributions, marque.
+
 ## Interaction
 
 - **Regroupement** : les marqueurs proches sont fusionnés en amas (46 px au niveau de
@@ -111,6 +117,8 @@ catégorie : une entrée avec `label`, `icon`, `rail` (+ `section` éventuelle),
 - **Mesure** : bouton « Mesurer », deux clics, distance affichée en m/km.
   Convention : 1 unité de jeu = 1 m (le moteur de GTA travaille en mètres).
 - **Persistance** : catégories visibles, trouvés, favoris et réglages en `localStorage`.
+- **Panneau** : défilement par section (`scroll-snap` en proximité) avec en-têtes collants —
+  un geste amène la section suivante, le geste inverse ramène la précédente.
 
 ## Comparatif « en jeu / réalité »
 
@@ -128,7 +136,8 @@ cd - && npm run photos        # vignettes WebP 480 px → public/photos/
   seule sous `/photos/`.
 - L'URL de base est `NEXT_PUBLIC_PHOTO_URL` (défaut `/photos/`, en prod
   `https://gtatile.ressegaire.com/photos/`).
-- La fiche d'un lieu affiche les deux vignettes côte à côte ; les fichiers absents sont
+- La fiche affiche deux vignettes (`thumb/`, 480 px) ; un clic ouvre une **lightbox**
+  rendue par portail (`full/`, 1280 px, flèches ←/→, Échap). Les fichiers absents sont
   masqués silencieusement.
 - Sync vers le serveur : `rsync -az --delete public/photos/ ubuntu@51.91.121.179:/home/ubuntu/gta-map/public/photos/`
 
