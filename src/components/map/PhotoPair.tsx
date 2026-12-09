@@ -17,6 +17,9 @@ type ShotKey = (typeof SHOTS)[number]['key']
  */
 export default function PhotoPair({ id, name }: { id: string; name: string }) {
   const [broken, setBroken] = useState<Record<ShotKey, boolean>>({ ig: false, rl: false })
+  // Une reprise par image : une requête annulée (navigation rapide, réseau) ne
+  // doit pas condamner la vignette.
+  const [retried, setRetried] = useState<Record<ShotKey, boolean>>({ ig: false, rl: false })
   const [lightbox, setLightbox] = useState<ShotKey | null>(null)
   const [fullBroken, setFullBroken] = useState<Record<ShotKey, boolean>>({ ig: false, rl: false })
 
@@ -64,12 +67,18 @@ export default function PhotoPair({ id, name }: { id: string; name: string }) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`${BASE}thumb/${id},${key}.webp`}
+                    src={`${BASE}thumb/${id},${key}.webp${retried[key] ? '?r=1' : ''}`}
                     alt={`${name} — ${label}`}
                     loading="lazy"
                     decoding="async"
                     className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.02]"
-                    onError={() => setBroken((prev) => ({ ...prev, [key]: true }))}
+                    onError={() => {
+                      if (!retried[key]) {
+                        setRetried((prev) => ({ ...prev, [key]: true }))
+                        return
+                      }
+                      setBroken((prev) => ({ ...prev, [key]: true }))
+                    }}
                   />
                 </button>
               )}
