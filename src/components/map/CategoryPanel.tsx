@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import { families, markerIconSrc, type Category, type Place } from '@/lib/places'
+import { matchesQuery } from '@/lib/store'
 
 type Props = {
   categories: Category[]
@@ -33,13 +34,13 @@ export default function CategoryPanel({
 
   const matchingCategories = useMemo(() => {
     if (!q) return categories
-    return categories.filter((c) => c.label.toLowerCase().includes(q) || c.id.includes(q))
+    return categories.filter((c) => matchesQuery(c.label, q) || c.id.includes(q))
   }, [categories, q])
 
   const matchingPlaces = useMemo(() => {
     if (q.length < 2) return []
     return places
-      .filter((p) => visible.has(p.c) && p.n.toLowerCase().includes(q))
+      .filter((p) => visible.has(p.c) && matchesQuery(p.n, q))
       .slice(0, 40)
   }, [places, q, visible])
 
@@ -65,6 +66,7 @@ export default function CategoryPanel({
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder="Rechercher un lieu ou une catégorie"
+          id="map-search"
           className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-orange-400/60 focus:outline-none"
         />
         <div className="mt-2 flex items-center justify-between text-xs text-white/50">
@@ -87,6 +89,7 @@ export default function CategoryPanel({
                 onClick={() => onPick(p)}
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-white/80 hover:bg-white/10"
               >
+                <Image src={markerIconSrc(p.c)} alt="" width={16} height={16} className="shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{p.n}</span>
               </button>
             ))}
