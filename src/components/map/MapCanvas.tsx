@@ -8,14 +8,17 @@ import View from 'ol/View'
 import TileLayer from 'ol/layer/Tile'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
+import Cluster from 'ol/source/Cluster'
 import XYZ from 'ol/source/XYZ'
 import TileGrid from 'ol/tilegrid/TileGrid'
 import Feature from 'ol/Feature'
 import Point from 'ol/geom/Point'
+import LineString from 'ol/geom/LineString'
 import Projection from 'ol/proj/Projection'
 import { addProjection } from 'ol/proj'
 import { defaults as defaultControls, ScaleLine } from 'ol/control'
-import { Icon, Style } from 'ol/style'
+import { Circle as CircleStyle, Fill, Icon, Stroke, Style, Text } from 'ol/style'
+import { boundingExtent } from 'ol/extent'
 
 import {
   MAP_EXTENT,
@@ -26,7 +29,7 @@ import {
   WATER_COLOR,
   tileUrl,
 } from '@/lib/map-config'
-import { markerIconSrc, type Place } from '@/lib/places'
+import { categoryColor, markerIconSrc, type Place } from '@/lib/places'
 
 const PROJECTION = new Projection({
   code: 'GTA:WORLD',
@@ -41,7 +44,9 @@ type Props = {
   visible: Set<string>
   found: Set<string>
   selectedId: string | null
+  measureMode?: boolean
   onSelect: (place: Place | null) => void
+  onMeasure?: (distance: number | null) => void
   onReady?: (api: { zoomBy: (delta: number) => void; fit: () => void }) => void
 }
 
@@ -52,8 +57,15 @@ function sizeFor(resolution: number, isBuilding: boolean): number {
 }
 
 const styleCache = new Map<string, Style>()
+const clusterCache = new Map<string, Style>()
 
-function markerStyle(category: string, size: number, found: boolean, selected: boolean, above: boolean) {
+function markerStyle(
+  category: string,
+  size: number,
+  found: boolean,
+  selected: boolean,
+  above: boolean,
+) {
   const key = `${category}|${size}|${found}|${selected}`
   const cached = styleCache.get(key)
   if (cached) return cached
@@ -72,29 +84,66 @@ function markerStyle(category: string, size: number, found: boolean, selected: b
   return style
 }
 
+function clusterStyle(count: number, color: string) {
+  const bucket = count < 10 ? count : count < 100 ? 10 : 100
+  const key = `${bucket}|${color}`
+  const cached = clusterCache.get(key)
+  if (cached) return cached
+
+  const radius = bucket < 10 ? 15 : bucket < 100 ? 19 : 24
+  const style = new Style({
+    image: new CircleStyle({
+      radius,
+      fill: new Fill({ color: 'rgba(11, 18, 32, 0.88)' }),
+      stroke: new Stroke({ color, width: 3 }),
+    }),
+    text: new Text({
+      text: String(count),
+      font: '600 12px ui-sans-serif, system-ui, sans-serif',
+      fill: new Fill({ color: '#ffffff' }),
+    }),
+    zIndex: 15,
+  })
+  clusterCache.set(key, style)
+  return style
+}
+
+function formatDistance(units: number) {
+  // Le moteur de GTA travaille en mètres : 1 unité = 1 m.
+  return units < 1000 ? `${Math.round(units)} m` : `${(units / 1000).toFixed(1)} km`
+}
+
 export default function MapCanvas({
   places,
   visible,
   found,
   selectedId,
+  measureMode = false,
   onSelect,
+  onMeasure,
   onReady,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<OlMap | null>(null)
   const layerRef = useRef<VectorLayer | null>(null)
+  const measureLayerRef = useRef<VectorLayer | null>(null)
+  const measurePointsRef = useRef<number[][]>([])
+  const measureModeRef = useRef(measureMode)
 
-  // Valeurs lues par la fonction de style : refs pour ne pas recréer la carte.
+  // Valeurs lues par les fonctions de style et d'événement : refs.
   const placesRef = useRef(places)
   const foundRef = useRef(found)
   const selectedIdRef = useRef(selectedId)
   const onSelectRef = useRef(onSelect)
+  const onMeasureRef = useRef(onMeasure)
   const onReadyRef = useRef(onReady)
   placesRef.current = places
   foundRef.current = found
   selectedIdRef.current = selectedId
   onSelectRef.current = onSelect
+  onMeasureRef.current = onMeasure
   onReadyRef.current = onReady
+  measureModeRef.current = measureMode
 
   // Initialisation de la carte (une seule fois).
   useEffect(() => {
@@ -118,10 +167,23 @@ export default function MapCanvas({
       background: WATER_COLOR,
     })
 
-    const layer = new VectorLayer({
+    const clusters = new Cluster({
       source: new VectorSource(),
+      distance: 46,
+      minDistance: 0,
+    })
+
+    const layer = new VectorLayer({
+      source: clusters,
       style: (feature) => {
-        const place = feature.get('place') as Place
+        const inner = feature.get('features') as Feature[] | undefined
+        if (inner && inner.length > 1) {
+          const first = inner[0].get('place') as Place
+          return clusterStyle(inner.length, categoryColor(first.c))
+        }
+        const single = inner ? inner[0] : feature
+        const place = single.get('place') as Place
+        if (!place) return undefined
         const resolution = mapRef.current?.getView().getResolution() ?? RESOLUTIONS[2]
         const isBuilding = place.c === 'building'
         return markerStyle(
@@ -135,9 +197,42 @@ export default function MapCanvas({
     })
     layerRef.current = layer
 
+    // Couche de mesure
+    const measureLayer = new VectorLayer({
+      source: new VectorSource(),
+      style: (feature) => {
+        const geometry = feature.getGeometry()
+        if (geometry instanceof LineString) {
+          return new Style({
+            stroke: new Stroke({ color: '#f97316', width: 3, lineDash: [8, 6] }),
+          })
+        }
+        if (feature.get('label')) {
+          return new Style({
+            image: new CircleStyle({ radius: 0 }),
+            text: new Text({
+              text: String(feature.get('label')),
+              font: '600 13px ui-sans-serif, system-ui, sans-serif',
+              fill: new Fill({ color: '#ffffff' }),
+              stroke: new Stroke({ color: 'rgba(11,18,32,0.9)', width: 4 }),
+            }),
+          })
+        }
+        return new Style({
+          image: new CircleStyle({
+            radius: 6,
+            fill: new Fill({ color: '#f97316' }),
+            stroke: new Stroke({ color: '#ffffff', width: 2 }),
+          }),
+        })
+      },
+      zIndex: 40,
+    })
+    measureLayerRef.current = measureLayer
+
     const map = new OlMap({
       target: containerRef.current,
-      layers: [tiles, layer],
+      layers: [tiles, layer, measureLayer],
       controls: defaultControls({ zoom: false, rotate: false }).extend([
         new ScaleLine({ bar: false }),
       ]),
@@ -154,6 +249,16 @@ export default function MapCanvas({
     })
     mapRef.current = map
 
+    // Le regroupement se relâche quand on zoome : amas larges au niveau de l'État,
+    // puis marqueurs individuels dès qu'on arrive au quartier.
+    const applyClusterDistance = () => {
+      const res = map.getView().getResolution() ?? RESOLUTIONS[2]
+      const distance = res > 8 ? 46 : res > 2.7 ? 26 : 0
+      clusters.updateDistance(distance, 0)
+    }
+    applyClusterDistance()
+    map.on('moveend', applyClusterDistance)
+
     map.getView().fit(MAP_EXTENT, { padding: [24, 24, 24, 24] })
 
     onReadyRef.current?.({
@@ -165,11 +270,58 @@ export default function MapCanvas({
     })
 
     map.on('singleclick', (event) => {
+      // Mode mesure : on pose deux points.
+      if (measureModeRef.current) {
+        const points = measurePointsRef.current
+        if (points.length >= 2) {
+          points.length = 0
+          measureLayer.getSource()?.clear(true)
+        }
+        points.push(event.coordinate)
+        const source = measureLayer.getSource()
+        if (!source) return
+
+        source.clear(true)
+        for (const p of points) {
+          const dot = new Feature({ geometry: new Point(p) })
+          dot.set('label', null)
+          source.addFeature(dot)
+        }
+        if (points.length === 2) {
+          const line = new LineString(points)
+          source.addFeature(new Feature({ geometry: line }))
+          const [ax, ay] = points[0]
+          const [bx, by] = points[1]
+          const distance = Math.hypot(bx - ax, by - ay)
+          const mid = new Feature({ geometry: new Point(line.getCoordinateAt(0.5)) })
+          mid.set('label', formatDistance(distance))
+          source.addFeature(mid)
+          onMeasureRef.current?.(distance)
+        } else {
+          onMeasureRef.current?.(null)
+        }
+        return
+      }
+
       const hit = map.forEachFeatureAtPixel(event.pixel, (f) => f, {
         hitTolerance: 8,
         layerFilter: (l) => l === layerRef.current,
       })
-      onSelectRef.current(hit ? ((hit.get('place') as Place) ?? null) : null)
+      if (!hit) {
+        onSelectRef.current(null)
+        return
+      }
+      const inner = hit.get('features') as Feature[] | undefined
+      if (inner && inner.length > 1) {
+        // Zoom sur l'amas.
+        const extent = boundingExtent(
+          inner.map((f) => (f.getGeometry() as Point).getCoordinates()),
+        )
+        map.getView().fit(extent, { duration: 300, maxZoom: MAX_ZOOM, padding: [80, 80, 80, 80] })
+        return
+      }
+      const single = inner ? inner[0] : hit
+      onSelectRef.current((single.get('place') as Place) ?? null)
     })
 
     map.on('pointermove', (event) => {
@@ -178,7 +330,13 @@ export default function MapCanvas({
         hitTolerance: 8,
         layerFilter: (l) => l === layerRef.current,
       })
-      if (containerRef.current) containerRef.current.style.cursor = hit ? 'pointer' : ''
+      if (containerRef.current) {
+        containerRef.current.style.cursor = measureModeRef.current
+          ? 'crosshair'
+          : hit
+            ? 'pointer'
+            : ''
+      }
     })
 
     const observer = new ResizeObserver(() => map.updateSize())
@@ -229,11 +387,11 @@ export default function MapCanvas({
         return feature
       })
 
-    const source = layer.getSource()
-    if (!source) return
-    source.clear(true)
-    source.addFeatures(features)
-    source.changed()
+    const clusterSource = layer.getSource() as Cluster
+    const inner = clusterSource.getSource()
+    if (!inner) return
+    inner.clear(true)
+    inner.addFeatures(features)
 
     const ms = Math.round(performance.now() - started)
     console.info(`[carte] ${features.length} marqueurs construits en ${ms} ms`)
@@ -243,6 +401,14 @@ export default function MapCanvas({
   useEffect(() => {
     layerRef.current?.changed()
   }, [found, selectedId])
+
+  // Sortie du mode mesure : on efface le tracé.
+  useEffect(() => {
+    if (measureMode) return
+    measurePointsRef.current = []
+    measureLayerRef.current?.getSource()?.clear(true)
+    onMeasureRef.current?.(null)
+  }, [measureMode])
 
   // Recentrage sur le lieu sélectionné.
   useEffect(() => {

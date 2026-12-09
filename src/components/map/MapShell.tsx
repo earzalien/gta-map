@@ -33,6 +33,9 @@ export default function MapShell() {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Place | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [measureMode, setMeasureMode] = useState(false)
+  const [measure, setMeasure] = useState<number | null>(null)
+  const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const found = usePersistentSet(STORAGE_KEYS.found)
@@ -134,6 +137,23 @@ export default function MapShell() {
   const toggleFavorite = useCallback(() => {
     if (selected) favorites.toggle(selected.i)
   }, [selected, favorites])
+
+  const nearby = useMemo(() => {
+    if (!selected) return []
+    return places
+      .filter((p) => p.i !== selected.i && p.c !== 'building')
+      .map((p) => ({ place: p, d: Math.hypot(p.x - selected.x, p.y - selected.y) }))
+      .filter((entry) => entry.d < 220)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 3)
+  }, [places, selected])
+
+  const copyCoords = useCallback(() => {
+    if (!selected) return
+    navigator.clipboard?.writeText(`${selected.x.toFixed(0)}, ${selected.y.toFixed(0)}`)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
+  }, [selected])
 
   const select = useCallback((place: Place | null) => {
     setSelected(place)
@@ -243,6 +263,8 @@ export default function MapShell() {
             visible={visible}
             found={found.value}
             selectedId={selected?.i ?? null}
+            measureMode={measureMode}
+            onMeasure={setMeasure}
             onSelect={select}
             onReady={(api) => {
               apiRef.current = api
@@ -270,6 +292,25 @@ export default function MapShell() {
               }`}
             >
               ★ {favorites.value.size}
+            </button>
+            <button
+              onClick={() => {
+                setMeasureMode((v) => !v)
+                setSelected(null)
+              }}
+              aria-pressed={measureMode}
+              title="Mesurer une distance (deux clics)"
+              className={`rounded-md border px-3 py-2 text-xs backdrop-blur transition-colors ${
+                measureMode
+                  ? 'border-orange-400/50 bg-orange-400/20 text-orange-200'
+                  : 'border-white/15 bg-[#0b1220]/90 hover:bg-white/10'
+              }`}
+            >
+              {measure !== null
+                ? measure < 1000
+                  ? `${Math.round(measure)} m`
+                  : `${(measure / 1000).toFixed(1)} km`
+                : 'Mesurer'}
             </button>
             <span className="rounded-md border border-white/15 bg-[#0b1220]/90 px-3 py-2 text-xs backdrop-blur">
               {found.value.size} trouvés
@@ -347,9 +388,35 @@ export default function MapShell() {
                 {selected.r}
               </p>
             )}
-            <p className="mt-2 font-mono text-[11px] text-white/30">
-              x {selected.x.toFixed(0)} · y {selected.y.toFixed(0)}
-            </p>
+            <button
+              onClick={copyCoords}
+              title="Copier les coordonnées"
+              className="mt-2 font-mono text-[11px] text-white/30 hover:text-white/70"
+            >
+              x {selected.x.toFixed(0)} · y {selected.y.toFixed(0)} {copied ? '· copié' : ''}
+            </button>
+
+            {nearby.length > 0 && (
+              <div className="mt-3 border-t border-white/10 pt-2">
+                <p className="text-[11px] uppercase tracking-wider text-white/35">À proximité</p>
+                <ul className="mt-1 space-y-0.5">
+                  {nearby.map(({ place, d }) => (
+                    <li key={place.i}>
+                      <button
+                        onClick={() => select(place)}
+                        className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs text-white/60 hover:bg-white/10 hover:text-white"
+                      >
+                        <Image src={markerIconSrc(place.c)} alt="" width={14} height={14} />
+                        <span className="min-w-0 flex-1 truncate">{place.n}</span>
+                        <span className="shrink-0 tabular-nums text-white/30">
+                          {d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="mt-3 flex gap-2">
               <button
                 onClick={toggleFound}
