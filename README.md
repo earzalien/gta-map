@@ -74,6 +74,20 @@ npm run sheet        # planche de contrôle → .cache/iconsheet.png
 famille de glyphes (game-icons.net CC BY 3.0, Material Symbols Apache 2.0), l'attribution
 doit être complétée.
 
+## Interaction
+
+- **Regroupement** : les marqueurs proches sont fusionnés en amas (46 px au niveau de
+  l'État, 26 px au niveau de la ville, aucun au quartier). Un clic sur un amas zoome dessus.
+  La distance est réévaluée à chaque `moveend`, pas à chaque frame.
+- **Recherche** : insensible aux accents et à la casse, tous les mots doivent matcher
+  (`hotel vice` → « Vice Regal Hotel »). `/` ou `Ctrl+K` place le curseur dans le champ,
+  `Échap` ferme la fiche, `+` / `−` zooment.
+- **Fiche lieu** : catégorie, équivalent réel, coordonnées copiables, trois lieux les plus
+  proches (cliquables) avec leur distance.
+- **Mesure** : bouton « Mesurer », deux clics, distance affichée en m/km.
+  Convention : 1 unité de jeu = 1 m (le moteur de GTA travaille en mètres).
+- **Persistance** : catégories visibles, trouvés, favoris et réglages en `localStorage`.
+
 ## Données
 
 `scripts/build-places.mjs` convertit `map/data/6/landmarks.json` de gtadb en un format
