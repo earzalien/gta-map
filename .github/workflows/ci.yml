@@ -27,6 +27,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # public/data/places.json n'est plus versionné : il est régénéré à partir
+      # de gtadb, data/extra et data/private (absent en CI).
+      - name: Génération des données
+        run: npm run data
+
       - name: Contrôle des données
         run: npm run lint:data
 
