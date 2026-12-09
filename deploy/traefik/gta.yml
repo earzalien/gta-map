@@ -1,7 +1,7 @@
 # gta.yml — Traefik dynamic config (VPS3) — carte GTA
 #
 #   gta.ressegaire.com      → application Next.js (conteneur gta-map:3000)
-#   tile.gta.ressegaire.com → tuiles statiques (conteneur gta-tiles:80)
+#   gtatile.ressegaire.com → tuiles statiques (conteneur gta-tiles:80)
 #
 # Installer dans /home/ubuntu/docker/traefik/dynamic/gta.yml puis
 #   sudo /usr/local/bin/fim-check.sh --update
@@ -19,7 +19,7 @@ http:
         - securityHeaders
 
     gta-tiles:
-      rule: "Host(`tile.gta.ressegaire.com`)"
+      rule: "Host(`gtatile.ressegaire.com`)"
       service: gta-tiles
       entryPoints:
         - websecure
