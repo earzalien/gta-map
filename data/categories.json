@@ -1,0 +1,386 @@
+{
+  "$comment": "Référentiel des catégories : libellé FR, glyphe Phosphor, famille. Source : gtadb tags + curation manuelle.",
+  "families": {
+    "batiment": {
+      "label": "Bâti",
+      "color": "#64748b"
+    },
+    "commerce": {
+      "label": "Shopping",
+      "color": "#38bdf8"
+    },
+    "restauration": {
+      "label": "Restauration",
+      "color": "#f97316"
+    },
+    "hebergement": {
+      "label": "Hébergement",
+      "color": "#a78bfa"
+    },
+    "transport": {
+      "label": "Transports",
+      "color": "#22d3ee"
+    },
+    "public": {
+      "label": "Services publics",
+      "color": "#f43f5e"
+    },
+    "loisirs": {
+      "label": "Loisirs",
+      "color": "#facc15"
+    },
+    "armes": {
+      "label": "Armes & marché noir",
+      "color": "#ef4444"
+    },
+    "style": {
+      "label": "Style",
+      "color": "#ec4899"
+    },
+    "nature": {
+      "label": "Nature",
+      "color": "#4ade80"
+    },
+    "divers": {
+      "label": "Divers",
+      "color": "#94a3b8"
+    }
+  },
+  "categories": {
+    "building": {
+      "label": "Non typés",
+      "icon": "buildings",
+      "family": "batiment"
+    },
+    "residential": {
+      "label": "Résidentiel",
+      "icon": "house",
+      "family": "batiment"
+    },
+    "office": {
+      "label": "Bureaux",
+      "icon": "briefcase",
+      "family": "batiment"
+    },
+    "industrial": {
+      "label": "Industriel",
+      "icon": "factory",
+      "family": "batiment"
+    },
+    "construction": {
+      "label": "En construction",
+      "icon": "hard-hat",
+      "family": "batiment"
+    },
+    "mirrored": {
+      "label": "Répliques",
+      "icon": "copy",
+      "family": "batiment"
+    },
+    "retail": {
+      "label": "Commerces",
+      "icon": "storefront",
+      "family": "commerce"
+    },
+    "supermarket": {
+      "label": "Supermarchés",
+      "icon": "shopping-cart",
+      "family": "commerce"
+    },
+    "convenience": {
+      "label": "Supérettes",
+      "icon": "shopping-cart",
+      "family": "commerce"
+    },
+    "electronics": {
+      "label": "Électronique",
+      "icon": "device-mobile",
+      "family": "commerce"
+    },
+    "clothes": {
+      "label": "Vêtements",
+      "icon": "t-shirt",
+      "family": "commerce"
+    },
+    "shoes": {
+      "label": "Chaussures",
+      "icon": "sneaker",
+      "family": "commerce"
+    },
+    "jewelry": {
+      "label": "Bijouteries",
+      "icon": "diamond",
+      "family": "commerce"
+    },
+    "pharmacy": {
+      "label": "Pharmacies",
+      "icon": "pill",
+      "family": "commerce"
+    },
+    "bikeshop": {
+      "label": "Magasins de vélos",
+      "icon": "bicycle",
+      "family": "commerce"
+    },
+    "restaurant": {
+      "label": "Restaurants",
+      "icon": "fork-knife",
+      "family": "restauration"
+    },
+    "food": {
+      "label": "Restauration rapide",
+      "icon": "hamburger",
+      "family": "restauration"
+    },
+    "fastfood": {
+      "label": "Fast-food",
+      "icon": "bowl-food",
+      "family": "restauration"
+    },
+    "bar": {
+      "label": "Bars",
+      "icon": "beer-stein",
+      "family": "restauration"
+    },
+    "drinks": {
+      "label": "Débits de boissons",
+      "icon": "martini",
+      "family": "restauration"
+    },
+    "liquor": {
+      "label": "Vins & spiritueux",
+      "icon": "wine",
+      "family": "restauration"
+    },
+    "hotel": {
+      "label": "Hôtels",
+      "icon": "bed",
+      "family": "hebergement"
+    },
+    "safehouse": {
+      "label": "Planques",
+      "icon": "house-line",
+      "family": "hebergement"
+    },
+    "transportation": {
+      "label": "Transports",
+      "icon": "car-profile",
+      "family": "transport"
+    },
+    "bus": {
+      "label": "Arrêts de bus",
+      "icon": "bus",
+      "family": "transport"
+    },
+    "train": {
+      "label": "Gares",
+      "icon": "train",
+      "family": "transport"
+    },
+    "metro": {
+      "label": "Métro",
+      "icon": "tram",
+      "family": "transport"
+    },
+    "metromover": {
+      "label": "Metromover",
+      "icon": "tram",
+      "family": "transport"
+    },
+    "airport": {
+      "label": "Aéroports",
+      "icon": "airplane",
+      "family": "transport"
+    },
+    "airbase": {
+      "label": "Bases aériennes",
+      "icon": "airplane-tilt",
+      "family": "transport"
+    },
+    "marina": {
+      "label": "Marinas",
+      "icon": "boat",
+      "family": "transport"
+    },
+    "gas": {
+      "label": "Stations-service",
+      "icon": "gas-pump",
+      "family": "transport"
+    },
+    "garage": {
+      "label": "Garages",
+      "icon": "garage",
+      "family": "transport"
+    },
+    "modshop": {
+      "label": "Ateliers de tuning",
+      "icon": "wrench",
+      "family": "transport"
+    },
+    "pay'n'spray": {
+      "label": "Pay 'n' Spray",
+      "icon": "paint-brush",
+      "family": "transport"
+    },
+    "carwash": {
+      "label": "Lavages auto",
+      "icon": "drop",
+      "family": "transport"
+    },
+    "government": {
+      "label": "Bâtiments publics",
+      "icon": "bank",
+      "family": "public"
+    },
+    "bank": {
+      "label": "Banques",
+      "icon": "bank",
+      "family": "public"
+    },
+    "police": {
+      "label": "Commissariats",
+      "icon": "shield",
+      "family": "public"
+    },
+    "jail": {
+      "label": "Prisons",
+      "icon": "lock",
+      "family": "public"
+    },
+    "hospital": {
+      "label": "Hôpitaux",
+      "icon": "first-aid-kit",
+      "family": "public"
+    },
+    "church": {
+      "label": "Lieux de culte",
+      "icon": "church",
+      "family": "public"
+    },
+    "utilities": {
+      "label": "Réseaux",
+      "icon": "plug",
+      "family": "public"
+    },
+    "leisure": {
+      "label": "Loisirs",
+      "icon": "ticket",
+      "family": "loisirs"
+    },
+    "events": {
+      "label": "Événements",
+      "icon": "confetti",
+      "family": "loisirs"
+    },
+    "nightclub": {
+      "label": "Boîtes de nuit",
+      "icon": "music-notes",
+      "family": "loisirs"
+    },
+    "stripclub": {
+      "label": "Clubs",
+      "icon": "martini",
+      "family": "loisirs"
+    },
+    "gym": {
+      "label": "Salles de sport",
+      "icon": "barbell",
+      "family": "loisirs"
+    },
+    "golf": {
+      "label": "Golfs",
+      "icon": "golf",
+      "family": "loisirs"
+    },
+    "tennis": {
+      "label": "Tennis",
+      "icon": "tennis-ball",
+      "family": "loisirs"
+    },
+    "volleyball": {
+      "label": "Volley",
+      "icon": "volleyball",
+      "family": "loisirs"
+    },
+    "racetrack": {
+      "label": "Circuits",
+      "icon": "flag-checkered",
+      "family": "loisirs"
+    },
+    "ferriswheel": {
+      "label": "Grande roue",
+      "icon": "ticket",
+      "family": "loisirs"
+    },
+    "ice": {
+      "label": "Patinoires",
+      "icon": "snowflake",
+      "family": "loisirs"
+    },
+    "recreation": {
+      "label": "Récréation",
+      "icon": "volleyball",
+      "family": "loisirs"
+    },
+    "sculpture": {
+      "label": "Sculptures",
+      "icon": "shapes",
+      "family": "loisirs"
+    },
+    "curiosity": {
+      "label": "Curiosités",
+      "icon": "magnifying-glass",
+      "family": "loisirs"
+    },
+    "guns": {
+      "label": "Armureries",
+      "icon": "crosshair",
+      "family": "armes"
+    },
+    "fence": {
+      "label": "Receleurs",
+      "icon": "scales",
+      "family": "armes"
+    },
+    "vendor": {
+      "label": "Vendeurs",
+      "icon": "storefront",
+      "family": "armes"
+    },
+    "hair": {
+      "label": "Coiffure",
+      "icon": "scissors",
+      "family": "style"
+    },
+    "tattoos": {
+      "label": "Tatouages",
+      "icon": "pen-nib",
+      "family": "style"
+    },
+    "natural": {
+      "label": "Sites naturels",
+      "icon": "tree",
+      "family": "nature"
+    },
+    "agriculture": {
+      "label": "Agriculture",
+      "icon": "plant",
+      "family": "nature"
+    },
+    "landmark": {
+      "label": "Lieux emblématiques",
+      "icon": "flag-banner",
+      "family": "divers"
+    },
+    "school": {
+      "label": "Écoles",
+      "icon": "graduation-cap",
+      "family": "public"
+    },
+    "stadium": {
+      "label": "Stades & arènes",
+      "icon": "soccer-ball",
+      "family": "loisirs"
+    }
+  }
+}

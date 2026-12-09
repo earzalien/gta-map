@@ -1,3 +1,5 @@
+import ref from '../../data/categories.json'
+
 export type Place = {
   /** Identifiant stable. */
   i: string
@@ -16,98 +18,85 @@ export type PlacesFile = {
   source: string
   license: string
   places: Place[]
+  /** Date de génération du fichier (ISO). */
+  generatedAt?: string
+}
+
+export type Family = {
+  id: string
+  label: string
+  color: string
 }
 
 export type Category = {
   id: string
   label: string
-  count: number
+  icon: string
+  family: string
   color: string
+  count: number
 }
 
-const LABELS: Record<string, string> = {
-  building: 'Bâtiments',
-  residential: 'Résidentiel',
-  transportation: 'Transports',
-  retail: 'Commerces',
-  natural: 'Sites naturels',
-  industrial: 'Industriel',
-  hotel: 'Hôtels',
-  government: 'Bâtiments publics',
-  leisure: 'Loisirs',
-  utilities: 'Réseaux',
-  bus: 'Arrêts de bus',
-  restaurant: 'Restaurants',
-  gas: 'Stations-service',
-  food: 'Restauration',
-  clothes: 'Vêtements',
-  supermarket: 'Supermarchés',
-  events: 'Lieux d’événements',
-  hair: 'Coiffure',
-  garage: 'Garages',
-  bar: 'Bars',
-  train: 'Gares',
-  marina: 'Marinas',
-  airport: 'Aéroports',
-  office: 'Bureaux',
-  mirrored: 'Répliques',
-  safehouse: 'Planques',
-  hospital: 'Hôpitaux',
-  police: 'Commissariats',
-  school: 'Écoles',
-  church: 'Lieux de culte',
-  park: 'Parcs',
-  beach: 'Plages',
-  museum: 'Musées',
-  stadium: 'Stades',
-  bank: 'Banques',
-  nightclub: 'Boîtes de nuit',
-  stripclub: 'Clubs',
-  drinks: 'Débits de boissons',
-  tattoos: 'Tatouages',
-  pawn: 'Prêteurs',
+type CategoryDef = { label: string; icon: string; family: string }
+
+const FAMILIES = ref.families as Record<string, { label: string; color: string }>
+const CATEGORIES = ref.categories as Record<string, CategoryDef>
+
+const FALLBACK_FAMILY = 'divers'
+
+export const families: Family[] = Object.entries(FAMILIES).map(([id, f]) => ({
+  id,
+  label: f.label,
+  color: f.color,
+}))
+
+function def(id: string): CategoryDef {
+  return CATEGORIES[id] ?? { label: id, icon: 'map-pin', family: FALLBACK_FAMILY }
 }
 
-const PALETTE = [
-  '#f97316',
-  '#38bdf8',
-  '#a78bfa',
-  '#34d399',
-  '#f472b6',
-  '#fbbf24',
-  '#60a5fa',
-  '#4ade80',
-  '#fb7185',
-  '#22d3ee',
-  '#c084fc',
-  '#facc15',
-  '#2dd4bf',
-  '#f87171',
-  '#818cf8',
-  '#a3e635',
-]
-
-/** Couleur stable pour une catégorie donnée. */
-export function categoryColor(id: string): string {
-  let h = 0
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
-  return PALETTE[Math.abs(h) % PALETTE.length]
+export function categoryFamily(id: string): string {
+  return def(id).family
 }
 
 export function categoryLabel(id: string): string {
-  return LABELS[id] ?? id.charAt(0).toUpperCase() + id.slice(1)
+  return def(id).label
+}
+
+export function categoryIcon(id: string): string {
+  return def(id).icon
+}
+
+export function categoryColor(id: string): string {
+  const family = def(id).family
+  return (FAMILIES[family] ?? FAMILIES[FALLBACK_FAMILY]).color
+}
+
+/** Une icône existe-t-elle pour cette catégorie ? */
+export function hasMarkerIcon(id: string): boolean {
+  return id in CATEGORIES
+}
+
+/** Chemin du marqueur WebP (repli sur `building`). */
+export function markerIconSrc(id: string): string {
+  return `/icons/markers/${hasMarkerIcon(id) ? id : 'building'}.webp`
 }
 
 export function buildCategories(places: Place[]): Category[] {
   const counts = new Map<string, number>()
   for (const p of places) counts.set(p.c, (counts.get(p.c) ?? 0) + 1)
+
   return [...counts.entries()]
-    .map(([id, count]) => ({
-      id,
-      count,
-      label: categoryLabel(id),
-      color: categoryColor(id),
-    }))
+    .map(([id, count]) => {
+      const d = def(id)
+      return {
+        id,
+        count,
+        label: d.label,
+        icon: d.icon,
+        family: d.family,
+        color: (FAMILIES[d.family] ?? FAMILIES[FALLBACK_FAMILY]).color,
+      }
+    })
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
 }
 

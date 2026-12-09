@@ -15,7 +15,7 @@ import Point from 'ol/geom/Point'
 import Projection from 'ol/proj/Projection'
 import { addProjection } from 'ol/proj'
 import { defaults as defaultControls, ScaleLine } from 'ol/control'
-import { Circle as CircleStyle, Fill, Stroke, Style } from 'ol/style'
+import { Icon, Style } from 'ol/style'
 
 import {
   MAP_EXTENT,
@@ -26,7 +26,7 @@ import {
   WATER_COLOR,
   tileUrl,
 } from '@/lib/map-config'
-import { categoryColor, type Place } from '@/lib/places'
+import { markerIconSrc, type Place } from '@/lib/places'
 
 const PROJECTION = new Projection({
   code: 'GTA:WORLD',
@@ -45,23 +45,28 @@ type Props = {
   onReady?: (api: { zoomBy: (delta: number) => void; fit: () => void }) => void
 }
 
+/** Taille à l'écran (px CSS) selon le zoom. */
+function sizeFor(resolution: number, isBuilding: boolean): number {
+  const base = resolution < 0.6 ? 30 : resolution < 2.7 ? 24 : resolution < 8 ? 18 : 15
+  return isBuilding ? Math.round(base * 0.75) : base
+}
+
 const styleCache = new Map<string, Style>()
 
-function markerStyle(color: string, size: number, dim: boolean, selected: boolean) {
-  const key = `${color}|${size}|${dim}|${selected}`
+function markerStyle(category: string, size: number, found: boolean, selected: boolean, above: boolean) {
+  const key = `${category}|${size}|${found}|${selected}`
   const cached = styleCache.get(key)
   if (cached) return cached
 
   const style = new Style({
-    image: new CircleStyle({
-      radius: selected ? size + 3 : size,
-      fill: new Fill({ color: dim ? `${color}55` : color }),
-      stroke: new Stroke({
-        color: selected ? '#ffffff' : 'rgba(0,0,0,0.55)',
-        width: selected ? 3 : 1.25,
-      }),
+    image: new Icon({
+      src: markerIconSrc(category),
+      // L'image source fait 96 px de côté (48 px CSS en @2x).
+      scale: (selected ? size + 8 : size) / 96,
+      anchor: [0.5, 0.5],
+      opacity: found ? 0.4 : 1,
     }),
-    zIndex: selected ? 3 : 1,
+    zIndex: selected ? 30 : above ? 20 : 10,
   })
   styleCache.set(key, style)
   return style
@@ -79,8 +84,7 @@ export default function MapCanvas({
   const mapRef = useRef<OlMap | null>(null)
   const layerRef = useRef<VectorLayer | null>(null)
 
-  // Valeurs lues par la fonction de style : on passe par des refs pour ne pas
-  // recréer la carte à chaque changement.
+  // Valeurs lues par la fonction de style : refs pour ne pas recréer la carte.
   const placesRef = useRef(places)
   const foundRef = useRef(found)
   const selectedIdRef = useRef(selectedId)
@@ -119,14 +123,13 @@ export default function MapCanvas({
       style: (feature) => {
         const place = feature.get('place') as Place
         const resolution = mapRef.current?.getView().getResolution() ?? RESOLUTIONS[2]
-        const base = resolution < 0.6 ? 8 : resolution < 2.7 ? 6.5 : 5
-        // Les bâtiments sans type (75 % des lieux) restent une texture de fond.
-        const size = place.c === 'building' ? base * 0.55 : base
+        const isBuilding = place.c === 'building'
         return markerStyle(
-          categoryColor(place.c),
-          size,
+          place.c,
+          sizeFor(resolution, isBuilding),
           foundRef.current.has(place.i),
           place.i === selectedIdRef.current,
+          !isBuilding,
         )
       },
     })
@@ -163,7 +166,7 @@ export default function MapCanvas({
 
     map.on('singleclick', (event) => {
       const hit = map.forEachFeatureAtPixel(event.pixel, (f) => f, {
-        hitTolerance: 7,
+        hitTolerance: 8,
         layerFilter: (l) => l === layerRef.current,
       })
       onSelectRef.current(hit ? ((hit.get('place') as Place) ?? null) : null)
@@ -172,7 +175,7 @@ export default function MapCanvas({
     map.on('pointermove', (event) => {
       if (event.dragging) return
       const hit = map.forEachFeatureAtPixel(event.pixel, (f) => f, {
-        hitTolerance: 7,
+        hitTolerance: 8,
         layerFilter: (l) => l === layerRef.current,
       })
       if (containerRef.current) containerRef.current.style.cursor = hit ? 'pointer' : ''
@@ -189,10 +192,34 @@ export default function MapCanvas({
     }
   }, [])
 
+  // Préchargement des icônes : évite un premier rendu sans marqueurs.
+  useEffect(() => {
+    let cancelled = false
+    const categories = [...new Set(places.map((p) => p.c))]
+    Promise.all(
+      categories.map(
+        (c) =>
+          new Promise<void>((resolve) => {
+            const img = new Image()
+            img.onload = () => resolve()
+            img.onerror = () => resolve()
+            img.src = markerIconSrc(c)
+          }),
+      ),
+    ).then(() => {
+      if (!cancelled) layerRef.current?.changed()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [places])
+
   // Reconstruction des entités quand les lieux ou les filtres changent.
   useEffect(() => {
     const layer = layerRef.current
     if (!layer) return
+    const started = performance.now()
+
     const features = places
       .filter((p) => visible.has(p.c))
       .map((place) => {
@@ -201,13 +228,18 @@ export default function MapCanvas({
         feature.setId(place.i)
         return feature
       })
+
     const source = layer.getSource()
     if (!source) return
     source.clear(true)
     source.addFeatures(features)
+    source.changed()
+
+    const ms = Math.round(performance.now() - started)
+    console.info(`[carte] ${features.length} marqueurs construits en ${ms} ms`)
   }, [places, visible])
 
-  // Rafraîchissement du rendu quand les marques « trouvé » ou la sélection changent.
+  // Rafraîchissement quand les marques « trouvé » ou la sélection changent.
   useEffect(() => {
     layerRef.current?.changed()
   }, [found, selectedId])

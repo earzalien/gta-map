@@ -1,0 +1,4 @@
+{
+  "$comment": "Corrections manuelles appliquées après la normalisation gtadb. Clé = identifiant de lieu (L… de gtadb, ou un id libre pour un repère perso). Champs modifiables : n (nom), c (catégorie), x, y, r (équivalent réel).",
+  "L2367": { "c": "hair" }
+}

@@ -16,6 +16,7 @@ Pas de compte, pas de publicité, pas de base de données : l'état utilisateur 
 | Carte | [OpenLayers](https://openlayers.org) 10 |
 | Tuiles | raster XYZ, `{z}/{z},{y},{x}.jpg` (format gtadb) |
 | Données | JSON statique, `public/data/places.json` |
+| Icônes | `data/categories.json` → WebP générés par `sharp` |
 | État | `localStorage` (`found`, `favorites`, réglages) |
 | PWA | service worker écrit à la main + `app/manifest.ts` |
 | Déploiement | Docker (image standalone) derrière nginx, tuiles servies à part |
@@ -50,10 +51,34 @@ Ces constantes viennent de `maps.gtadb.org/maps3d.js` (`map3d6MapSize`, `map3d6M
 Le gabarit d'URL par défaut le respecte ; si tu renommes les tuiles en `{z}/{x}/{y}.jpg`,
 change `NEXT_PUBLIC_TILE_URL`.
 
+## Icônes
+
+Les marqueurs sont générés au build, pas à l'exécution :
+
+```bash
+npm run icons        # public/icons/markers/*.webp (78 fichiers, ~330 Ko)
+npm run sheet        # planche de contrôle → .cache/iconsheet.png
+```
+
+- Référentiel unique : `data/categories.json` (libellé FR, glyphe Phosphor, famille).
+  Une catégorie absente du référentiel retombe sur `building`.
+- Couleur = **famille** (11), glyphe = **catégorie** (66) : lisible en un coup d'œil,
+  contrairement à 66 couleurs distinctes.
+- Glyphes `@phosphor-icons/core` (MIT) rasterisés par `sharp` en WebP 96 px (48 px CSS
+  en @2x). Les fichiers sont versionnés : le build ne dépend d'aucun réseau.
+- Taille à l'écran par palier de zoom (30 / 24 / 18 / 15 px), bâtiments réduits de 25 %.
+- Les bâtiments non typés (~70 % des points) sont **masqués par défaut** : ils noient la
+  carte aux zooms faibles. Le panneau permet de les réafficher.
+
+**Licences des icônes** : Phosphor (MIT) — attribution en pied de page. Si tu ajoutes une
+famille de glyphes (game-icons.net CC BY 3.0, Material Symbols Apache 2.0), l'attribution
+doit être complétée.
+
 ## Données
 
 `scripts/build-places.mjs` convertit `map/data/6/landmarks.json` de gtadb en un format
-compact :
+compact, puis applique `data/overrides.json` (tes corrections, qui survivent aux mises à
+jour gtadb) :
 
 ```json
 { "i": "L1", "n": "Vice Regal Hotel, Washington Beach", "c": "hotel", "x": 1409.4, "y": 2803.2, "r": "The Ritz-Carlton Bal Harbour, …" }
@@ -64,9 +89,19 @@ compact :
 - `x`, `y` coordonnées en unités de jeu
 - `r` équivalent réel (facultatif)
 
-Pour ajouter tes propres points : ajoute-les dans le JSON avec un `i` unique qui ne
-commence pas par `L` (par exemple `perso-1`), puis relance le build. Les marques
-« trouvé » restent valides tant que les identifiants ne changent pas.
+Pour ajouter tes propres points, passe par `data/overrides.json` (jamais par
+`public/data/places.json`, qui est régénéré) :
+
+```json
+{
+  "L2367": { "c": "bar", "n": "Nom corrigé" },
+  "perso-1": { "n": "Ma planque", "c": "safehouse", "x": 1200, "y": 2400 }
+}
+```
+
+`npm run lint:data` contrôle le jeu de données avant publication : identifiants dupliqués,
+coordonnées hors monde, catégories inconnues, noms vides, doublons à moins de 8 unités.
+Il sort en erreur (exit 1) sur les cas bloquants.
 
 Libellés et couleurs des catégories : `src/lib/places.ts` (`LABELS`, `PALETTE`).
 
