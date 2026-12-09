@@ -11,7 +11,7 @@ import {
   type Category,
   type Place,
 } from '@/lib/places'
-import { STORAGE_KEYS, usePersistentSet, usePersistentValue } from '@/lib/store'
+import { STORAGE_KEYS, readRaw, usePersistentSet, usePersistentValue, writeRaw } from '@/lib/store'
 
 const MapCanvas = dynamic(() => import('./MapCanvas'), {
   ssr: false,
@@ -29,6 +29,7 @@ export default function MapShell() {
   const [places, setPlaces] = useState<Place[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [visible, setVisible] = useState<Set<string>>(new Set())
+  const [visibleHydrated, setVisibleHydrated] = useState(false)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Place | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -51,9 +52,25 @@ export default function MapShell() {
         if (cancelled) return
         setPlaces(places)
         setCategories(categories)
-        // Les bâtiments non typés (70 % des points) sont masqués par défaut :
-        // ils noient la carte aux zooms faibles. Un clic les révèle.
-        setVisible(new Set(categories.filter((c) => c.id !== 'building').map((c) => c.id)))
+        // Filtres mémorisés d'une session à l'autre.
+        const saved = readRaw(STORAGE_KEYS.visible)
+        if (saved) {
+          try {
+            const ids = JSON.parse(saved) as string[]
+            const known = new Set(categories.map((c) => c.id))
+            // On récupère aussi les catégories apparues depuis le dernier passage.
+            const restored = ids.filter((id) => known.has(id))
+            const added = categories.filter((c) => c.id !== 'building' && !restored.includes(c.id))
+            setVisible(new Set([...restored, ...added.map((c) => c.id)]))
+          } catch {
+            setVisible(new Set(categories.filter((c) => c.id !== 'building').map((c) => c.id)))
+          }
+        } else {
+          // Les bâtiments non typés (70 % des points) sont masqués par défaut :
+          // ils noient la carte aux zooms faibles. Un clic les révèle.
+          setVisible(new Set(categories.filter((c) => c.id !== 'building').map((c) => c.id)))
+        }
+        setVisibleHydrated(true)
 
         // Lien profond : #loc=<id>
         const match = window.location.hash.match(/#loc=([^&]+)/)
@@ -131,6 +148,41 @@ export default function MapShell() {
     const url = `${window.location.origin}${window.location.pathname}#loc=${encodeURIComponent(selected.i)}`
     navigator.clipboard?.writeText(url)
   }, [selected])
+
+  useEffect(() => {
+    if (!visibleHydrated) return
+    writeRaw(STORAGE_KEYS.visible, JSON.stringify([...visible]))
+  }, [visible, visibleHydrated])
+
+  // Raccourcis clavier
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing =
+        target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable
+
+      if (e.key === 'Escape') {
+        if (typing) (target as HTMLInputElement).blur()
+        else select(null)
+        return
+      }
+      if (typing) return
+      if (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault()
+        document.getElementById('map-search')?.focus()
+        return
+      }
+      if (e.key === '+' || e.key === '=') {
+        apiRef.current?.zoomBy(1)
+        return
+      }
+      if (e.key === '-' || e.key === '_') {
+        apiRef.current?.zoomBy(-1)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [select])
 
   const mapPlaces = useMemo(
     () => (favoritesOnly ? places.filter((p) => favorites.value.has(p.i)) : places),

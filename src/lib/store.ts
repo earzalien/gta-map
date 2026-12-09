@@ -25,6 +25,31 @@ function write(key: string, value: string) {
   }
 }
 
+/** Accès brut, pour les valeurs dont la forme ne justifie pas un hook. */
+export function readRaw(key: string): string | null {
+  return read(key)
+}
+
+export function writeRaw(key: string, value: string) {
+  write(key, value)
+}
+
+/** Recherche tolérante : sans accents, sans casse, tous les mots présents. */
+export function matchesQuery(haystack: string, query: string): boolean {
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  const target = norm(haystack)
+  return norm(query)
+    .split(' ')
+    .filter(Boolean)
+    .every((token) => target.includes(token))
+}
+
 /** Ensemble d'identifiants persisté (« trouvés », favoris…). */
 export function usePersistentSet(key: string) {
   const [value, setValue] = useState<Set<string>>(new Set())
@@ -93,4 +118,5 @@ export const STORAGE_KEYS = {
   found: 'found',
   favorites: 'favorites',
   favoritesOnly: 'favorites-only',
+  visible: 'visible-categories',
 } as const
