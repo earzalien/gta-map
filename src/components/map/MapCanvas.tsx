@@ -45,7 +45,9 @@ type Props = {
   found: Set<string>
   selectedId: string | null
   measureMode?: boolean
+  pickMode?: boolean
   onSelect: (place: Place | null) => void
+  onPick?: (coordinate: [number, number]) => void
   onMeasure?: (distance: number | null) => void
   onReady?: (api: { zoomBy: (delta: number) => void; fit: () => void }) => void
 }
@@ -119,8 +121,10 @@ export default function MapCanvas({
   found,
   selectedId,
   measureMode = false,
+  pickMode = false,
   onSelect,
   onMeasure,
+  onPick,
   onReady,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -129,6 +133,8 @@ export default function MapCanvas({
   const measureLayerRef = useRef<VectorLayer | null>(null)
   const measurePointsRef = useRef<number[][]>([])
   const measureModeRef = useRef(measureMode)
+  const pickModeRef = useRef(pickMode)
+  const onPickRef = useRef(onPick)
 
   // Valeurs lues par les fonctions de style et d'événement : refs.
   const placesRef = useRef(places)
@@ -144,6 +150,8 @@ export default function MapCanvas({
   onMeasureRef.current = onMeasure
   onReadyRef.current = onReady
   measureModeRef.current = measureMode
+  pickModeRef.current = pickMode
+  onPickRef.current = onPick
 
   // Initialisation de la carte (une seule fois).
   useEffect(() => {
@@ -270,6 +278,12 @@ export default function MapCanvas({
     })
 
     map.on('singleclick', (event) => {
+      // Mode « placer un repère ».
+      if (pickModeRef.current) {
+        onPickRef.current?.(event.coordinate as [number, number])
+        return
+      }
+
       // Mode mesure : on pose deux points.
       if (measureModeRef.current) {
         const points = measurePointsRef.current
@@ -331,11 +345,8 @@ export default function MapCanvas({
         layerFilter: (l) => l === layerRef.current,
       })
       if (containerRef.current) {
-        containerRef.current.style.cursor = measureModeRef.current
-          ? 'crosshair'
-          : hit
-            ? 'pointer'
-            : ''
+        containerRef.current.style.cursor =
+          measureModeRef.current || pickModeRef.current ? 'crosshair' : hit ? 'pointer' : ''
       }
     })
 
@@ -395,6 +406,8 @@ export default function MapCanvas({
 
     const ms = Math.round(performance.now() - started)
     console.info(`[carte] ${features.length} marqueurs construits en ${ms} ms`)
+    // Exposé pour le test de fumée (scripts/smoke.mjs).
+    ;(window as unknown as { __lastMarkerBuild?: number }).__lastMarkerBuild = ms
   }, [places, visible])
 
   // Rafraîchissement quand les marques « trouvé » ou la sélection changent.

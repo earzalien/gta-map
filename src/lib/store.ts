@@ -86,7 +86,83 @@ export function usePersistentSet(key: string) {
     write(key, '[]')
   }, [key])
 
-  return { value, toggle, clear, hydrated }
+  const replace = useCallback(
+    (ids: string[]) => {
+      const next = new Set(ids)
+      setValue(next)
+      write(key, JSON.stringify([...next]))
+    },
+    [key],
+  )
+
+  return { value, toggle, clear, replace, hydrated }
+}
+
+/** Dictionnaire persisté (notes par lieu, par exemple). */
+export function usePersistentRecord<T>(key: string) {
+  const [value, setValue] = useState<Record<string, T>>({})
+
+  useEffect(() => {
+    const raw = read(key)
+    if (!raw) return
+    try {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        setValue(parsed as Record<string, T>)
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [key])
+
+  const set = useCallback(
+    (id: string, next: T | null) => {
+      setValue((prev) => {
+        const copy = { ...prev }
+        if (next === null) delete copy[id]
+        else copy[id] = next
+        write(key, JSON.stringify(copy))
+        return copy
+      })
+    },
+    [key],
+  )
+
+  const replace = useCallback(
+    (next: Record<string, T>) => {
+      setValue(next)
+      write(key, JSON.stringify(next))
+    },
+    [key],
+  )
+
+  return { value, set, replace }
+}
+
+/** Liste d'objets persistée (repères personnels). */
+export function usePersistentArray<T extends { i: string }>(key: string) {
+  const [value, setValue] = useState<T[]>([])
+
+  useEffect(() => {
+    const raw = read(key)
+    if (!raw) return
+    try {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) setValue(parsed as T[])
+    } catch {
+      /* ignore */
+    }
+  }, [key])
+
+  const replace = useCallback(
+    (next: T[]) => {
+      setValue(next)
+      write(key, JSON.stringify(next))
+    },
+    [key],
+  )
+
+  return { value, replace }
 }
 
 /** Valeur simple persistée (réglages). */
@@ -119,4 +195,6 @@ export const STORAGE_KEYS = {
   favorites: 'favorites',
   favoritesOnly: 'favorites-only',
   visible: 'visible-categories',
+  notes: 'notes',
+  custom: 'custom-markers',
 } as const
