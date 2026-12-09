@@ -147,15 +147,20 @@ export default function MapCanvas({
   const onSelectRef = useRef(onSelect)
   const onMeasureRef = useRef(onMeasure)
   const onReadyRef = useRef(onReady)
-  placesRef.current = places
-  foundRef.current = found
-  selectedIdRef.current = selectedId
-  onSelectRef.current = onSelect
-  onMeasureRef.current = onMeasure
-  onReadyRef.current = onReady
-  measureModeRef.current = measureMode
-  pickModeRef.current = pickMode
-  onPickRef.current = onPick
+  // Affectation dans un effet : les règles React interdisent d'écrire une ref
+  // pendant le rendu. Les gestionnaires d'événements lisent la valeur du
+  // dernier rendu validé, ce qui suffit (ils s'exécutent après la peinture).
+  useEffect(() => {
+    placesRef.current = places
+    foundRef.current = found
+    selectedIdRef.current = selectedId
+    onSelectRef.current = onSelect
+    onMeasureRef.current = onMeasure
+    onReadyRef.current = onReady
+    measureModeRef.current = measureMode
+    pickModeRef.current = pickMode
+    onPickRef.current = onPick
+  })
 
   // Initialisation de la carte (une seule fois).
   useEffect(() => {
