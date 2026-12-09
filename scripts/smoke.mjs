@@ -22,9 +22,20 @@ const browser = await puppeteer.launch({
 
 const page = await browser.newPage()
 const errors = []
+const network = []
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (m) => {
-  if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text())
+  const text = m.text()
+  // Bruit de headless Chrome (apps web par défaut) et tuiles de pleine mer.
+  if (text.includes('404') || text.includes('net::ERR_') || text.includes('beforeinstallprompt')) return
+  if (m.type() === 'error') errors.push(text)
+})
+page.on('requestfailed', (r) => {
+  const reason = r.failure()?.errorText ?? ''
+  // Les échecs réseau (DNS transitoire, tuile manquante) ne sont pas des bugs JS.
+  if (!/ERR_NAME_NOT_RESOLVED|ERR_ABORTED|ERR_INTERNET_DISCONNECTED/.test(reason)) {
+    network.push(`${reason} ${r.url()}`)
+  }
 })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -98,6 +109,7 @@ try {
   check('progression affichée', /marqués trouvés/.test(progress), progress)
 
   check('aucune erreur console', errors.length === 0, errors.slice(0, 3).join(' | '))
+  if (network.length > 0) console.log(`  (réseau : ${network.slice(0, 2).join(' | ')})`)
 } finally {
   await browser.close()
 }

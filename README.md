@@ -107,6 +107,15 @@ Aucun compte : tout est dans `localStorage`, sous le préfixe `gta-map:`.
 - **Export / import JSON** : sauvegarde complète de l'état. À faire régulièrement,
   vider les données de navigation efface aussi la progression.
 
+## CI
+
+| Étape | Déclencheur | Contenu |
+|---|---|---|
+| Vérifications | PR vers `dev`/`main`, push sur `dev` | `npm ci`, lint, `lint:data`, build |
+| Déploiement | push sur `dev` | SSH vers VPS3 → `remote-deploy.sh` |
+
+Secrets du dépôt : `VPS_DEPLOY_KEY`, `VPS_HOST`, `VPS_USER`.
+
 ## Tests
 
 ```bash
@@ -235,10 +244,31 @@ curl -sI "https://gtatile.ressegaire.com/0/0,1,1.jpg" | grep -i "access-control\
 
 ### Mise à jour
 
+Automatique : chaque merge sur `dev` déclenche GitHub Actions
+(`.github/workflows/ci.yml` → lint, `lint:data`, build, puis déploiement SSH).
+
+Le déploiement passe par `deploy/remote-deploy.sh` (verrou `flock`, `git reset --hard
+origin/dev`, rebuild compose), journal dans `/home/ubuntu/gta-map-deploy.log`.
+
+La clé SSH de la CI est restreinte dans `authorized_keys` par
+`command="/home/ubuntu/gta-map/deploy/remote-deploy.sh"` : elle ne peut lancer que ce
+script. Révocation :
+
+```bash
+grep -v 'github-actions@gta-map' ~/.ssh/authorized_keys > /tmp/ak && mv /tmp/ak ~/.ssh/authorized_keys
+```
+
+Manuel, si besoin :
+
 ```bash
 cd /home/ubuntu/gta-map && git pull
 cd deploy && docker compose -f docker-compose.prod.yml --env-file ../.env.prod up -d --build
 ```
+
+### Santé
+
+`GET https://gta.ressegaire.com/api/health` → `{status, app, uptime, time}`, `no-store`.
+À brancher sur Stats / le watchdog VPS2 comme les autres sites.
 
 ### Sans Docker (autre VPS, nginx hôte)
 
