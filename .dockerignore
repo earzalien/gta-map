@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.cache
+public/tiles
+*.md
+Dockerfile
+docker-compose.yml
+deploy

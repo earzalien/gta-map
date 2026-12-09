@@ -6,10 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "data": "node scripts/build-places.mjs",
+    "tiles": "bash scripts/fetch-tiles.sh",
+    "icons": "node scripts/gen-icons.mjs",
+    "verify": "node scripts/verify-calibration.mjs 1"
   },
   "dependencies": {
     "next": "16.5.1",
+    "ol": "^10.11.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -20,6 +25,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
