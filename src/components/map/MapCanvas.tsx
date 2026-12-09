@@ -49,7 +49,11 @@ type Props = {
   onSelect: (place: Place | null) => void
   onPick?: (coordinate: [number, number]) => void
   onMeasure?: (distance: number | null) => void
-  onReady?: (api: { zoomBy: (delta: number) => void; fit: () => void }) => void
+  onReady?: (api: {
+    zoomBy: (delta: number) => void
+    fit: () => void
+    tileUrlsForView: (maxZoom: number) => string[]
+  }) => void
 }
 
 /** Taille à l'écran (px CSS) selon le zoom. */
@@ -275,6 +279,21 @@ export default function MapCanvas({
         view.animate({ zoom: (view.getZoom() ?? 2) + delta, duration: 200 })
       },
       fit: () => map.getView().fit(MAP_EXTENT, { padding: [24, 24, 24, 24], duration: 300 }),
+      // Liste des tuiles couvrant la vue courante, pour le préchargement hors ligne.
+      tileUrlsForView: (maxZoom: number) => {
+        const view = map.getView()
+        const extent = view.calculateExtent(map.getSize())
+        const urls: string[] = []
+        for (let z = MIN_ZOOM; z <= Math.min(maxZoom, MAX_ZOOM); z++) {
+          const range = tileGrid.getTileRangeForExtentAndZ(extent, z)
+          for (let x = range.minX; x <= range.maxX; x++) {
+            for (let y = range.minY; y <= range.maxY; y++) {
+              urls.push(tileUrl(z, x, y))
+            }
+          }
+        }
+        return urls
+      },
     })
 
     map.on('singleclick', (event) => {

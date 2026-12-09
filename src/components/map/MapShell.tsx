@@ -33,6 +33,7 @@ const MapCanvas = dynamic(() => import('./MapCanvas'), {
 type MapApi = {
   zoomBy: (delta: number) => void
   fit: () => void
+  tileUrlsForView: (maxZoom: number) => string[]
 }
 
 const DEFAULT_CATEGORY = 'building'
@@ -51,6 +52,8 @@ export default function MapShell() {
   const [measure, setMeasure] = useState<number | null>(null)
   const [pickMode, setPickMode] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [download, setDownload] = useState<{ total: number; done: number } | null>(null)
+  const [offline, setOffline] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const [visible, setVisible] = useState<Set<string>>(new Set())
@@ -266,6 +269,51 @@ export default function MapShell() {
     [found, favorites, notes, custom],
   )
 
+  // --- Hors ligne ---------------------------------------------------------
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine)
+    update()
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
+
+  const downloadArea = useCallback(
+    async (maxZoom: number) => {
+      const api = apiRef.current
+      if (!api) return
+      // Plafond : ~3 000 tuiles (~30 Mo). Les zooms sont ordonnés du plus large
+      // au plus fin, donc seuls les niveaux les plus détaillés sont tronqués.
+      const urls = api.tileUrlsForView(maxZoom).slice(0, 3000)
+      if (urls.length === 0) return
+      setDownload({ total: urls.length, done: 0 })
+
+      let done = 0
+      const queue = [...urls]
+      const worker = async () => {
+        for (;;) {
+          const url = queue.shift()
+          if (!url) return
+          try {
+            // Passe par le service worker : la réponse est mise en cache.
+            await fetch(url, { cache: 'force-cache' })
+          } catch {
+            /* tuile absente (pleine mer) */
+          }
+          done++
+          if (done % 25 === 0) setDownload({ total: urls.length, done })
+        }
+      }
+      await Promise.all(Array.from({ length: 6 }, worker))
+      setDownload({ total: urls.length, done: urls.length })
+      window.setTimeout(() => setDownload(null), 2500)
+    },
+    [],
+  )
+
   // --- Persistance des filtres et raccourcis ------------------------------
   useEffect(() => {
     if (!visibleHydrated) return
@@ -366,6 +414,12 @@ export default function MapShell() {
               apiRef.current = api
             }}
           />
+        )}
+
+        {offline && (
+          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs text-amber-200 backdrop-blur">
+            Hors ligne — carte partielle
+          </div>
         )}
 
         {/* Barre d'outils */}
@@ -613,6 +667,8 @@ export default function MapShell() {
             found={found.value}
             favorites={favorites.value}
             customCount={custom.value.length}
+            download={download}
+            onDownloadArea={downloadArea}
             onExport={exportState}
             onImport={importState}
             onClose={() => setInfoOpen(false)}

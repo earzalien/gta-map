@@ -149,6 +149,19 @@ Il sort en erreur (exit 1) sur les cas bloquants.
 
 Libellés et couleurs des catégories : `src/lib/places.ts` (`LABELS`, `PALETTE`).
 
+## PWA (hors ligne réel)
+
+- **Télécharger une zone** : bouton ◎ → « Télécharger cette zone ». Le service worker met
+  en cache les tuiles de la vue courante du zoom 0 au zoom quartier (plafond 3 000 tuiles,
+  ~30 Mo). La progression s'affiche dans le panneau.
+- **Cache** : `public/sw.js`, plafond de 5 000 tuiles (~250 Mo). Navigation réseau-d'abord,
+  données en stale-while-revalidate, assets hachés en cache-first.
+- **Hors ligne** : l'app, les 5 465 lieux et les tuiles déjà vues restent disponibles ;
+  un badge « Hors ligne » s'affiche.
+- **iOS** : Safari n'expose pas `beforeinstallprompt`, un encart explique
+  « Partager → Sur l'écran d'accueil » (mémorisé après fermeture).
+- Après une modification des stratégies, incrémenter `VERSION` dans `public/sw.js`.
+
 ## PWA
 
 - `public/sw.js` : navigation réseau-d'abord, `/_next/static` en cache-first,
