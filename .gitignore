@@ -25,6 +25,7 @@ public/photos/
 # Généré par `npm run data` — reconstruit au build Docker
 public/data/places.json
 public/data/catalog.json
+public/data/guides.json
 
 # Divers
 .DS_Store

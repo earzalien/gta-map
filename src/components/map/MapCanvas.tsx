@@ -54,6 +54,7 @@ type Props = {
     zoomBy: (delta: number) => void
     fit: () => void
     resetNorth: () => void
+    centerOn: (x: number, y: number) => void
     tileUrlsForView: (maxZoom: number) => string[]
   }) => void
   onRotation?: (radians: number) => void
@@ -300,6 +301,12 @@ export default function MapCanvas({
       },
       fit: () => map.getView().fit(MAP_EXTENT, { padding: [24, 24, 24, 24], duration: 300 }),
       resetNorth: () => map.getView().animate({ rotation: 0, duration: 250 }),
+      centerOn: (x, y) =>
+        map.getView().animate({
+          center: [x, y],
+          resolution: Math.min(map.getView().getResolution() ?? RESOLUTIONS[4], RESOLUTIONS[4]),
+          duration: 400,
+        }),
       // Liste des tuiles couvrant la vue courante, pour le préchargement hors ligne.
       tileUrlsForView: (maxZoom: number) => {
         const view = map.getView()

@@ -35,6 +35,7 @@ type MapApi = {
   zoomBy: (delta: number) => void
   fit: () => void
   resetNorth: () => void
+  centerOn: (x: number, y: number) => void
   tileUrlsForView: (maxZoom: number) => string[]
 }
 
@@ -108,6 +109,9 @@ export default function MapShell() {
           const place = places.find((p) => p.i === id)
           if (place) setSelected(place)
         }
+        // Lien « voir sur la carte » depuis les guides : #pin=x,y
+        const pin = window.location.hash.match(/#pin=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+        if (pin) apiRef.current?.centerOn(Number(pin[1]), Number(pin[2]))
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Erreur inconnue')

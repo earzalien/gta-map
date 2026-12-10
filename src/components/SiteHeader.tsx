@@ -6,6 +6,9 @@ const LIENS = [
   { href: '/vehicle', label: 'Véhicules' },
   { href: '/weapon', label: 'Armes' },
   { href: '/radio', label: 'Radio' },
+  { href: '/mission', label: 'Missions' },
+  { href: '/character', label: 'Personnages' },
+  { href: '/region', label: 'Régions' },
   { href: '/sources', label: 'Sources' },
 ]
 
@@ -16,12 +19,12 @@ export default function SiteHeader() {
         <Link href="/" className="shrink-0 text-lg font-semibold tracking-wide">
           GTA<span className="text-orange-400">MAP</span>
         </Link>
-        <nav className="flex items-center gap-3 text-sm text-white/60 sm:gap-4">
+        <nav className="flex items-center gap-3 overflow-x-auto text-sm text-white/60 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
           {LIENS.map((lien) => (
             <Link
               key={lien.href}
               href={lien.href}
-              className="text-xs transition-colors hover:text-white sm:text-sm"
+              className="shrink-0 text-xs transition-colors hover:text-white sm:text-sm"
             >
               {lien.label}
             </Link>
