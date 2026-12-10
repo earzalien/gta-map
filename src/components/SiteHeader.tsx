@@ -9,6 +9,8 @@ const LIENS = [
   { href: '/mission', label: 'Missions' },
   { href: '/character', label: 'Personnages' },
   { href: '/region', label: 'Régions' },
+  { href: '/news', label: 'Actus' },
+  { href: '/faq', label: 'FAQ' },
   { href: '/sources', label: 'Sources' },
 ]
 

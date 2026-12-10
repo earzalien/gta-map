@@ -92,6 +92,8 @@ await writeFile(
     chapters: guides.chapters,
     characters: guides.characters,
     regions: guides.regions,
+    news: guides.news ?? [],
+    faq: guides.faq ?? [],
   }),
 )
 
