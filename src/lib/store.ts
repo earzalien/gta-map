@@ -195,6 +195,7 @@ export const STORAGE_KEYS = {
   favorites: 'favorites',
   favoritesOnly: 'favorites-only',
   status: 'status-filter',
+  order: 'panel-order',
   visible: 'visible-categories',
   notes: 'notes',
   custom: 'custom-markers',
