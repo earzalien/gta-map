@@ -35,6 +35,7 @@ type MapApi = {
   zoomBy: (delta: number) => void
   fit: () => void
   resetNorth: () => void
+  centerOn: (x: number, y: number) => void
   tileUrlsForView: (maxZoom: number) => string[]
 }
 
@@ -69,6 +70,9 @@ export default function MapShell() {
   const custom = usePersistentArray<Place>(STORAGE_KEYS.custom)
 
   const apiRef = useRef<MapApi | null>(null)
+  // La carte est chargée en dynamique : un lien #pin peut arriver avant qu'elle
+  // soit prête. On garde le point et on l'applique au montage.
+  const pendingPin = useRef<[number, number] | null>(null)
 
   const allPlaces = useMemo(() => [...custom.value, ...serverPlaces], [custom.value, serverPlaces])
   const categories: Category[] = useMemo(() => buildCategories(allPlaces), [allPlaces])
@@ -107,6 +111,13 @@ export default function MapShell() {
           const id = decodeURIComponent(match[1])
           const place = places.find((p) => p.i === id)
           if (place) setSelected(place)
+        }
+        // Lien « voir sur la carte » depuis les guides : #pin=x,y
+        const pin = window.location.hash.match(/#pin=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+        if (pin) {
+          const point: [number, number] = [Number(pin[1]), Number(pin[2])]
+          pendingPin.current = point
+          apiRef.current?.centerOn(point[0], point[1])
         }
       })
       .catch((e: unknown) => {
@@ -417,6 +428,10 @@ export default function MapShell() {
             onRotation={(rad) => setRotation(Math.abs(rad) < 0.001 ? 0 : rad)}
             onReady={(api) => {
               apiRef.current = api
+              if (pendingPin.current) {
+                api.centerOn(pendingPin.current[0], pendingPin.current[1])
+                pendingPin.current = null
+              }
             }}
           />
         )}

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "data": "node scripts/build-places.mjs",
+    "data": "node scripts/build-places.mjs && node scripts/build-catalog.mjs && node scripts/build-guides.mjs",
     "tiles": "bash scripts/fetch-tiles.sh",
     "icons": "node scripts/gen-marker-icons.mjs && node scripts/gen-icons.mjs",
     "verify": "node scripts/verify-calibration.mjs 1",
@@ -16,7 +16,9 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:offline": "node scripts/smoke-offline.mjs",
     "extra:import": "node scripts/import-extra.mjs",
-    "photos": "node scripts/build-photos.mjs"
+    "photos": "node scripts/build-photos.mjs",
+    "catalog": "node scripts/extract-catalog.mjs && node scripts/build-catalog.mjs",
+    "guides": "node scripts/extract-guides.mjs && node scripts/build-guides.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
