@@ -4,6 +4,7 @@ node_modules
 .cache
 public/tiles
 public/photos
+public/data
 tiles
 *.md
 Dockerfile
