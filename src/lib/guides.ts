@@ -35,11 +35,23 @@ export type Region = {
   caption?: string
 }
 
+export type NewsItem = {
+  date?: string
+  title: string
+  body?: string
+  source?: string
+  sourceLabel?: string
+}
+
+export type FaqItem = { q: string; a: string }
+
 export type Guides = {
   generatedAt: string
   chapters: Chapter[]
   characters: Character[]
   regions: Region[]
+  news: NewsItem[]
+  faq: FaqItem[]
 }
 
 let cache: Guides | null = null
