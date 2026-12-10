@@ -9,6 +9,7 @@ import PhotoPair from './PhotoPair'
 import {
   buildCategories,
   categoryLabel,
+  defaultOrder,
   loadPlaces,
   markerIconSrc,
   rails,
@@ -88,8 +89,11 @@ export default function MapShell() {
     if (categories.length === 0) return
     if (order.rails.length > 0 && order.categories.length > 0) return
     setOrder({
-      rails: order.rails.length > 0 ? order.rails : rails.map((r) => r.id),
-      categories: order.categories.length > 0 ? order.categories : categories.map((c) => c.id),
+      rails: order.rails.length > 0 ? order.rails : (defaultOrder?.rails ?? rails.map((r) => r.id)),
+      categories:
+        order.categories.length > 0
+          ? order.categories
+          : (defaultOrder?.categories ?? categories.map((c) => c.id)),
     })
   }, [categories, order, setOrder])
 
