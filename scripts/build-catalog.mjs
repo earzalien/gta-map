@@ -22,9 +22,16 @@ const KINDS = {
   stations: { dir: 'radio', out: 'radio', width: 160, quality: 80 },
 }
 
+// En CI, l'extraction n'existe pas (non versionnée) : on publie un catalogue vide
+// plutôt que de casser le build. Sur le VPS et en local, le fichier est présent.
 if (!existsSync(SRC)) {
-  console.error('data/private/catalog.json absent : lancer scripts/extract-catalog.mjs')
-  process.exit(1)
+  await mkdir('public/data', { recursive: true })
+  await writeFile(
+    OUT_JSON,
+    JSON.stringify({ generatedAt: new Date().toISOString(), vehicles: [], weapons: [], stations: [] }),
+  )
+  console.log('data/private/catalog.json absent : catalogue vide publié (normal en CI)')
+  process.exit(0)
 }
 
 const catalog = JSON.parse(await readFile(SRC, 'utf8'))
