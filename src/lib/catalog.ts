@@ -44,8 +44,8 @@ export type Catalog = {
   stations: Station[]
 }
 
-export function mediaUrl(kind: 'vehicles' | 'weapons' | 'radio', file?: string): string | null {
-  return file ? `${PHOTOS}${kind}/${file}.webp` : null
+export function mediaUrl(folder: string, file?: string): string | null {
+  return file ? `${PHOTOS}${folder}/${file}.webp` : null
 }
 
 let cache: Catalog | null = null
