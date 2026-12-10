@@ -3,14 +3,16 @@
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import CategoryPanel, { type StatusFilter } from './CategoryPanel'
+import CategoryPanel, { type Order, type StatusFilter } from './CategoryPanel'
 import InfoPanel from './InfoPanel'
 import PhotoPair from './PhotoPair'
 import {
   buildCategories,
   categoryLabel,
+  defaultOrder,
   loadPlaces,
   markerIconSrc,
+  rails,
   type Category,
   type Place,
 } from '@/lib/places'
@@ -66,6 +68,11 @@ export default function MapShell() {
   const found = usePersistentSet(STORAGE_KEYS.found)
   const favorites = usePersistentSet(STORAGE_KEYS.favorites)
   const [status, setStatus] = usePersistentValue<StatusFilter>(STORAGE_KEYS.status, 'all')
+  const [order, setOrder] = usePersistentValue<Order>(STORAGE_KEYS.order, {
+    rails: [],
+    categories: [],
+  })
+
   const notes = usePersistentRecord<string>(STORAGE_KEYS.notes)
   const custom = usePersistentArray<Place>(STORAGE_KEYS.custom)
 
@@ -76,6 +83,19 @@ export default function MapShell() {
 
   const allPlaces = useMemo(() => [...custom.value, ...serverPlaces], [custom.value, serverPlaces])
   const categories: Category[] = useMemo(() => buildCategories(allPlaces), [allPlaces])
+
+  // Ordre initial : celui du référentiel, une seule fois.
+  useEffect(() => {
+    if (categories.length === 0) return
+    if (order.rails.length > 0 && order.categories.length > 0) return
+    setOrder({
+      rails: order.rails.length > 0 ? order.rails : (defaultOrder?.rails ?? rails.map((r) => r.id)),
+      categories:
+        order.categories.length > 0
+          ? order.categories
+          : (defaultOrder?.categories ?? categories.map((c) => c.id)),
+    })
+  }, [categories, order, setOrder])
 
   const isCustom = selected?.c === 'custom'
   const note = selected ? (notes.value[selected.i] ?? '') : ''
@@ -379,6 +399,8 @@ export default function MapShell() {
       onToggleMany={toggleMany}
       status={status}
       onStatus={setStatus}
+      order={order}
+      onOrder={setOrder}
       onPick={(p) => {
         select(p)
         setPanelOpen(false)

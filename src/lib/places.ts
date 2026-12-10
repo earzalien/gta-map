@@ -47,6 +47,12 @@ export type Category = {
 
 type CategoryDef = { label: string; icon: string; rail: string; section?: string }
 
+export type PanelOrder = { rails: string[]; categories: string[] }
+
+/** Ordre figé dans le référentiel (facultatif), sinon l'ordre calculé s'applique. */
+export const defaultOrder: PanelOrder | null =
+  (ref as { order?: PanelOrder }).order ?? null
+
 const RAILS = ref.rails as Record<string, { label: string; icon: string; color: string }>
 const SECTIONS = ref.sections as Record<string, { label: string; color: string }>
 const CATEGORIES = ref.categories as Record<string, CategoryDef>
