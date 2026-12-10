@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import SiteHeader from '@/components/SiteHeader'
 
 export const metadata: Metadata = {
   title: 'Sources et licences — Carte GTA VI',
@@ -19,7 +20,9 @@ const LIENS = {
 
 export default function SourcesPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 text-sm leading-relaxed text-white/70">
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl px-4 py-10 text-sm leading-relaxed text-white/70">
       <Link href="/" className="text-xs text-white/40 hover:text-white">
         ← Retour à la carte
       </Link>
@@ -121,6 +124,7 @@ export default function SourcesPage() {
         Tes marques « trouvé », tes favoris, tes notes et tes repères restent dans ton
         navigateur : aucune donnée personnelle n&apos;est envoyée.
       </p>
-    </main>
+      </main>
+    </>
   )
 }

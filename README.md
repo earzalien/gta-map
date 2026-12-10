@@ -98,6 +98,19 @@ Référentiel : `data/categories.json` (`rails`, `sections`, `categories`). Pour
 catégorie : une entrée avec `label`, `icon`, `rail` (+ `section` éventuelle), puis
 `npm run icons`.
 
+## Catalogue (véhicules, armes, radio)
+
+```bash
+npm run catalog     # extraction depuis les pages publiques + vignettes
+npm run data        # places.json + catalog.json
+```
+
+- `data/private/catalog.json` : extraction brute (non versionnée).
+- `public/data/catalog.json` : données servies à l'app (non versionné).
+- `public/photos/{vehicles,weapons,radio}/*.webp` : vignettes (non versionnées,
+  servies par `gta-tiles` sous `/photos/`).
+- En image Docker, `CATALOG_SKIP_IMAGES=1` évite de les retélécharger.
+
 ## Pages
 
 - `/` : la carte seule, plein écran. **Pas de pied de page** : l'attribution reste sur la
